@@ -1253,7 +1253,14 @@ a.w-cert:hover {
 /* Narrow phones: the tool cluster wraps instead of clipping the theme button. */
 @media (max-width: 480px) {
   .w-header { padding: 10px 12px; }
-  .w-tools { flex-wrap: wrap; gap: 6px; max-width: calc(100% - 110px); justify-content: flex-end; }
+  .w-header { gap: 2px 10px; }
+  .w-brand { padding: 4px 0; }
+  .w-tools { order: 2; flex-wrap: nowrap; gap: 4px; width: 100%; will-change: auto; }
+  .w-tools button { padding-inline: 7px; font-size: 12px; min-width: 0; }
+  .w-tools { justify-content: space-between; }
+  .w-tools > :last-child { flex: none; }
+  .w-tools > :last-child button { min-width: 40px; }
+  .w-nav { order: 3; }
 }
 
 /* =====================================================================
