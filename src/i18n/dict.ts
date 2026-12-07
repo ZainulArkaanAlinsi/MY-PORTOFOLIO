@@ -54,6 +54,8 @@ export interface AppDict {
   world: {
     overview: string; close: string; back: string; explore: string; map: string; intro: string; skip: string; keys: string;
     experience: string; contactLead: string; repo: string; tools: string;
+    school: { tab: string; grade: string; semester: string; kinds: Record<'projects' | 'books' | 'teaching' | 'certificates' | 'competitions', string> };
+    guide: { next: string; lines: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string[]> };
     music: { title: string; placeholder: string; play: string; invalid: string; hint: string };
     env: {
       title: string; time: string; weather: string; auto: string;
@@ -208,6 +210,14 @@ const en: AppDict = {
   world: {
     overview: 'Overview', close: 'Close', back: 'All projects', explore: 'Tap a building to explore', map: 'Portfolio map', intro: 'A world built by code', skip: 'Skip', keys: '← → to move, Esc to go back',
     experience: 'Experience', contactLead: 'Find me here', repo: 'Source on GitHub', tools: 'Tools',
+    school: { tab: 'School', grade: 'Grade', semester: 'Semester', kinds: { projects: 'Projects', books: 'Books', teaching: 'Teaching', certificates: 'Certificates', competitions: 'Competitions' } },
+    guide: { next: 'Next message', lines: {
+      about: ['Hi! I am Zainul. Welcome to my island.', 'I study software and game development, and I like shipping real things.', 'Tap me and I will tell you more.'],
+      skills: ['This is my workbench.', 'Flutter for mobile, Next.js and Laravel for web.', 'I also care about testing and clean APIs.'],
+      work: ['These are things I built.', 'Open a card to see the story behind it.', 'SIDIK Calibration is the one I am proudest of now.'],
+      journey: ['This is my school journey so far.', 'Pick a semester and see what I made.', 'I have also written books and taught workshops.'],
+      contact: ['Want to build something together?', 'Email is the fastest way to reach me.', 'Thanks for stopping by!'],
+    } },
     music: { title: 'Music', placeholder: 'Paste a Spotify link', play: 'Play', invalid: 'That is not a Spotify link.', hint: 'Paste a song, album or playlist link and listen while you explore. Log in to Spotify in this browser for full songs.' },
     env: {
       title: 'Environment', time: 'Time of day', weather: 'Weather', auto: 'Auto',
@@ -362,6 +372,14 @@ const id: AppDict = {
   world: {
     overview: 'Ringkasan', close: 'Tutup', back: 'Semua proyek', explore: 'Ketuk bangunan untuk menjelajah', map: 'Peta portofolio', intro: 'Dunia yang dibangun dengan kode', skip: 'Lewati', keys: '← → untuk pindah, Esc untuk kembali',
     experience: 'Pengalaman', contactLead: 'Temukan saya di sini', repo: 'Kode di GitHub', tools: 'Alat',
+    school: { tab: 'Sekolah', grade: 'Kelas', semester: 'Semester', kinds: { projects: 'Proyek', books: 'Buku', teaching: 'Mengajar', certificates: 'Sertifikat', competitions: 'Lomba' } },
+    guide: { next: 'Pesan berikutnya', lines: {
+      about: ['Halo! Aku Zainul. Selamat datang di pulauku.', 'Aku belajar pengembangan software dan game, dan suka bikin karya yang benar-benar dipakai.', 'Ketuk aku, nanti kuceritakan lagi.'],
+      skills: ['Ini meja kerjaku.', 'Flutter untuk mobile, Next.js dan Laravel untuk web.', 'Aku juga peduli soal testing dan API yang rapi.'],
+      work: ['Ini karya yang sudah kubuat.', 'Buka kartunya untuk lihat ceritanya.', 'SIDIK Calibration yang paling kubanggakan sekarang.'],
+      journey: ['Ini perjalanan sekolahku sejauh ini.', 'Pilih semester, lihat apa yang kubuat.', 'Aku juga pernah menulis buku dan mengisi workshop.'],
+      contact: ['Mau bikin sesuatu bareng?', 'Email cara tercepat menghubungiku.', 'Makasih sudah mampir!'],
+    } },
     music: { title: 'Musik', placeholder: 'Tempel link Spotify', play: 'Putar', invalid: 'Itu bukan link Spotify.', hint: 'Tempel link lagu, album, atau playlist, lalu dengarkan sambil menjelajah. Login Spotify di browser ini supaya lagunya penuh.' },
     env: {
       title: 'Suasana', time: 'Waktu', weather: 'Cuaca', auto: 'Otomatis',
@@ -516,6 +534,14 @@ const ar: AppDict = {
   world: {
     overview: 'نظرة عامة', close: 'إغلاق', back: 'كل المشاريع', explore: 'اضغط على مبنى للاستكشاف', map: 'خريطة الأعمال', intro: 'عالم بُني بالكود', skip: 'تخطي', keys: '← → للتنقل، Esc للعودة',
     experience: 'الخبرة', contactLead: 'تجدني هنا', repo: 'الكود على GitHub', tools: 'الأدوات',
+    school: { tab: 'المدرسة', grade: 'الصف', semester: 'الفصل', kinds: { projects: 'مشاريع', books: 'كتب', teaching: 'تدريس', certificates: 'شهادات', competitions: 'مسابقات' } },
+    guide: { next: 'الرسالة التالية', lines: {
+      about: ['مرحباً! أنا زين. أهلاً بك في جزيرتي.', 'أدرس تطوير البرمجيات والألعاب، وأحب بناء أشياء حقيقية.', 'اضغط عليّ لأخبرك المزيد.'],
+      skills: ['هذا مكتب عملي.', 'Flutter للجوال و Next.js و Laravel للويب.', 'وأهتم بالاختبار وواجهات API النظيفة.'],
+      work: ['هذه أشياء بنيتها.', 'افتح بطاقة لترى قصتها.', 'أكثر ما أفتخر به الآن SIDIK Calibration.'],
+      journey: ['هذه رحلتي الدراسية حتى الآن.', 'اختر فصلاً لترى ما صنعت.', 'وقد ألّفت كتباً وقدّمت ورشاً.'],
+      contact: ['هل تريد أن نبني شيئاً معاً؟', 'البريد أسرع طريقة للتواصل.', 'شكراً لزيارتك!'],
+    } },
     music: { title: 'الموسيقى', placeholder: 'ألصق رابط Spotify', play: 'تشغيل', invalid: 'هذا ليس رابط Spotify.', hint: 'ألصق رابط أغنية أو ألبوم أو قائمة تشغيل واستمع أثناء التجول. سجّل الدخول إلى Spotify في هذا المتصفح لسماع الأغاني كاملة.' },
     env: {
       title: 'الأجواء', time: 'الوقت', weather: 'الطقس', auto: 'تلقائي',

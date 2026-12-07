@@ -18,6 +18,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { SiGithub, SiLinkedin } from "./brand-icons";
+import { SchoolStory } from "./SchoolStory";
 import {
   certifications,
   education,
@@ -239,8 +240,9 @@ export function WorkPanel() {
 
 export function JourneyPanel() {
   const t = useT();
-  const [tab, setTab] = useState<"exp" | "edu" | "cert">("exp");
+  const [tab, setTab] = useState<"school" | "exp" | "edu" | "cert">("school");
   const tabs = [
+    ["school", t.world.school.tab],
     ["exp", t.world.experience],
     ["edu", t.journey.education],
     ["cert", t.journey.certifications],
@@ -264,6 +266,8 @@ export function JourneyPanel() {
           </button>
         ))}
       </div>
+
+      {tab === "school" && <SchoolStory />}
 
       {tab === "exp" && (
         <ol className="w-timeline">

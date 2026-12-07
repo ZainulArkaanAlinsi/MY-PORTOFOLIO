@@ -12,6 +12,7 @@ import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Scene, type Sky, typ
 import { SeaMotion } from "./SeaMotion";
 import { Interiors } from "./Interiors";
 import { MusicPanel } from "./MusicPanel";
+import { Guide } from "./Guide";
 import "./world.css";
 
 const DESKTOP = "(min-width: 1024px)";
@@ -294,6 +295,7 @@ export default function WorldPortfolio() {
             ))}
           </div>
 
+          {active !== "home" && <Guide section={active} still={reduced || hidden} />}
           <MusicPanel />
           <EnvPanel time={time} autoOn={timePick === "auto"} sky={sky} setTime={setTimePick} setSky={setSky} />
 
