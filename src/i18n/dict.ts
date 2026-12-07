@@ -55,7 +55,6 @@ export interface AppDict {
     overview: string; close: string; back: string; explore: string; map: string; intro: string; skip: string; keys: string;
     experience: string; contactLead: string; repo: string; tools: string;
     a11y: { language: string; theme: string };
-    loading: string; noWebgl: string;
     school: { tab: string; grade: string; semester: string; kinds: Record<'projects' | 'books' | 'teaching' | 'certificates' | 'competitions', string> };
     guide: { next: string; lines: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string[]> };
     music: { title: string; placeholder: string; play: string; invalid: string; hint: string };
@@ -210,10 +209,9 @@ const en: AppDict = {
   preloader: 'Loading experience',
   availability: 'Available for internships & freelance',
   world: {
-    overview: 'Overview', close: 'Close', back: 'All projects', explore: 'Tap an island to explore', map: 'Portfolio map', intro: 'A world built by code', skip: 'Skip', keys: '← → to move, Esc to go back',
+    overview: 'Overview', close: 'Close', back: 'All projects', explore: 'Tap a building to explore', map: 'Portfolio map', intro: 'A world built by code', skip: 'Skip', keys: '← → to move, Esc to go back',
     experience: 'Experience', contactLead: 'Find me here', repo: 'Source on GitHub', tools: 'Tools',
     a11y: { language: 'Language', theme: 'Toggle dark mode' },
-    loading: 'Building the islands…', noWebgl: 'This browser cannot show the 3D world. The info panel still works.',
     school: { tab: 'School', grade: 'Grade', semester: 'Semester', kinds: { projects: 'Projects', books: 'Books', teaching: 'Teaching', certificates: 'Certificates', competitions: 'Competitions' } },
     guide: { next: 'Next message', lines: {
       about: ['Hi! I am Zainul. Welcome to my island.', 'I study software and game development, and I like shipping real things.', 'Tap me and I will tell you more.'],
@@ -374,10 +372,9 @@ const id: AppDict = {
   preloader: 'Memuat pengalaman',
   availability: 'Terbuka untuk magang & freelance',
   world: {
-    overview: 'Ringkasan', close: 'Tutup', back: 'Semua proyek', explore: 'Ketuk pulau untuk menjelajah', map: 'Peta portofolio', intro: 'Dunia yang dibangun dengan kode', skip: 'Lewati', keys: '← → untuk pindah, Esc untuk kembali',
+    overview: 'Ringkasan', close: 'Tutup', back: 'Semua proyek', explore: 'Ketuk bangunan untuk menjelajah', map: 'Peta portofolio', intro: 'Dunia yang dibangun dengan kode', skip: 'Lewati', keys: '← → untuk pindah, Esc untuk kembali',
     experience: 'Pengalaman', contactLead: 'Temukan saya di sini', repo: 'Kode di GitHub', tools: 'Alat',
     a11y: { language: 'Bahasa', theme: 'Ganti mode gelap' },
-    loading: 'Membangun pulau…', noWebgl: 'Browser ini tidak bisa menampilkan dunia 3D. Panel info tetap bisa dipakai.',
     school: { tab: 'Sekolah', grade: 'Kelas', semester: 'Semester', kinds: { projects: 'Proyek', books: 'Buku', teaching: 'Mengajar', certificates: 'Sertifikat', competitions: 'Lomba' } },
     guide: { next: 'Pesan berikutnya', lines: {
       about: ['Halo! Aku Zainul. Selamat datang di pulauku.', 'Aku belajar pengembangan software dan game, dan suka bikin karya yang benar-benar dipakai.', 'Ketuk aku, nanti kuceritakan lagi.'],
@@ -538,10 +535,9 @@ const ar: AppDict = {
   preloader: 'جارٍ التحميل',
   availability: 'متاح للتدريب والعمل الحر',
   world: {
-    overview: 'نظرة عامة', close: 'إغلاق', back: 'كل المشاريع', explore: 'اضغط على جزيرة للاستكشاف', map: 'خريطة الأعمال', intro: 'عالم بُني بالكود', skip: 'تخطي', keys: '← → للتنقل، Esc للعودة',
+    overview: 'نظرة عامة', close: 'إغلاق', back: 'كل المشاريع', explore: 'اضغط على مبنى للاستكشاف', map: 'خريطة الأعمال', intro: 'عالم بُني بالكود', skip: 'تخطي', keys: '← → للتنقل، Esc للعودة',
     experience: 'الخبرة', contactLead: 'تجدني هنا', repo: 'الكود على GitHub', tools: 'الأدوات',
     a11y: { language: 'اللغة', theme: 'تبديل الوضع الداكن' },
-    loading: 'جارٍ بناء الجزر…', noWebgl: 'هذا المتصفح لا يعرض العالم ثلاثي الأبعاد. لوحة المعلومات تعمل.',
     school: { tab: 'المدرسة', grade: 'الصف', semester: 'الفصل', kinds: { projects: 'مشاريع', books: 'كتب', teaching: 'تدريس', certificates: 'شهادات', competitions: 'مسابقات' } },
     guide: { next: 'الرسالة التالية', lines: {
       about: ['مرحباً! أنا زين. أهلاً بك في جزيرتي.', 'أدرس تطوير البرمجيات والألعاب، وأحب بناء أشياء حقيقية.', 'اضغط عليّ لأخبرك المزيد.'],
