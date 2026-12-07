@@ -28,7 +28,7 @@ type Box = { w: number; h: number };
 
 // Camera in pixels: put the focus point (percent of the render) at the middle
 // of the free area right of the panel, then clamp so the sea never runs out.
-function camera(box: Box, fx: number, fy: number, zoom: number, par = { x: 0, y: 0 }) {
+function camera(box: Box, fx: number, fy: number, zoom: number, par = { x: 0, y: 0 }, rtl = false) {
   const stageW = Math.max(box.w, box.h * WORLD_ASPECT);
   const stageH = stageW / WORLD_ASPECT;
   const panel = Math.min(420, box.w * 0.34) + 28;
@@ -37,7 +37,7 @@ function camera(box: Box, fx: number, fy: number, zoom: number, par = { x: 0, y:
   const limX = (zoom * stageW - box.w) / 2;
   const limY = (zoom * stageH - box.h) / 2;
   // a few px of pointer parallax on top of the clamped position gives depth without exposing the sea edge
-  const tx = Math.max(-limX, Math.min(limX, panel / 2 - zoom * px)) - par.x * 7;
+  const tx = Math.max(-limX, Math.min(limX, (rtl ? -panel : panel) / 2 - zoom * px)) - par.x * 7;
   const ty = Math.max(-limY, Math.min(limY, -zoom * py)) - par.y * 4;
   return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${zoom})`;
 }
@@ -228,13 +228,13 @@ export default function WorldPortfolio() {
       const ids: DistrictId[] = ["home", ...hotspots.map((h) => h.id)];
       setActive((cur) => {
         const i = ids.indexOf(cur);
-        const step = (e.key === "ArrowRight") !== (document.dir === "rtl") ? 1 : -1;
+        const step = (e.key === "ArrowRight") !== (lang === "ar") ? 1 : -1;
         return ids[(i + step + ids.length) % ids.length];
       });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [lang]);
 
   const focus = hotspots.find((h) => h.id === active);
   const view = focus ?? HOME_VIEW;
@@ -244,7 +244,7 @@ export default function WorldPortfolio() {
   const zoom = introView && intro === "pre" ? INTRO_VIEW.zoom : focus ? focus.zoom : HOME_VIEW.zoom;
   const stageStyle = moving
     ? ({
-        transform: camera(box, aim.x, aim.y, zoom, intro === "done" && !focus ? par : undefined),
+        transform: camera(box, aim.x, aim.y, zoom, intro === "done" && !focus ? par : undefined, lang === "ar"),
         "--inv": 1 / zoom,
       } as React.CSSProperties)
     : undefined;

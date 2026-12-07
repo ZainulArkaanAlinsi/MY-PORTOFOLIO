@@ -1357,3 +1357,9 @@ a.w-cert:hover {
   .world[data-intro] .w-stage, .world[data-intro] :is(.w-header, .w-sections, .w-env, .w-hot, .w-pin) { animation: none; transition: none; opacity: 1; }
   .w-canvas::after, .w-scene { transition: none; }
 }
+
+/* RTL: the panel docks to the right, the environment control to the left */
+@media (min-width: 1024px) {
+  [dir="rtl"] .w-sections { left: auto; right: 28px; }
+}
+[dir="rtl"] .w-env { right: auto; left: 14px; align-items: flex-start; }
