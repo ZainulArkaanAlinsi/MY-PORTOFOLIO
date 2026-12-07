@@ -9,6 +9,7 @@ import { WORLD_ASPECT, hotspots, landmark, type DistrictId } from "@/data/world"
 import { AboutPanel, ContactPanel, HomePanel, JourneyPanel, SkillsPanel, WorkPanel } from "./Panels";
 import ExperienceSwitch from "@/components/ExperienceSwitch";
 import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Scene, type Sky, type TimeMode } from "./Life";
+import { SeaMotion } from "./SeaMotion";
 import "./world.css";
 
 const DESKTOP = "(min-width: 1024px)";
@@ -43,37 +44,19 @@ function camera(box: Box, fx: number, fy: number, zoom: number, par = { x: 0, y:
 }
 
 const SIZES = "(min-width: 1024px) max(100vw, 178vh), 150vw";
-const WIDTHS = [640, 960, 1280, 1600];
+const WIDTHS = [640, 960, 1344];
 const srcSet = (scene: Scene, ext: string) => WIDTHS.map((w) => `/world/scene-${scene}-${w}.${ext} ${w}w`).join(", ");
 
-const FRAME_WIDTHS = [960, 1280];
-const frameSet = (scene: Scene, k: number, ext: string) =>
-  FRAME_WIDTHS.map((w) => `/world/frame-${scene}-${k}-${w}.${ext} ${w}w`).join(", ");
-
-/** One light setup. When `animate` is on, three more renders of the same view
- *  (waves, foam and palms at other moments of the wind cycle) fade over the
- *  still one in a slow loop, so only the moving parts change. */
-function SceneLayer({
-  scene,
-  on,
-  alt,
-  first,
-  animate,
-}: {
-  scene: Scene;
-  on: boolean;
-  alt: string;
-  first: boolean;
-  animate: boolean;
-}) {
+/** One light setup (still image). Movement is added on top by SeaMotion. */
+function SceneLayer({ scene, on, alt, first }: { scene: Scene; on: boolean; alt: string; first: boolean }) {
   return (
-    <div className="w-scene" data-on={on} data-play={on && animate ? "" : undefined}>
+    <div className="w-scene" data-on={on}>
       <picture>
         <source type="image/avif" srcSet={srcSet(scene, "avif")} sizes={SIZES} />
         <source type="image/webp" srcSet={srcSet(scene, "webp")} sizes={SIZES} />
-        {/* Responsive AVIF/WebP from tools/optimize_world.py (Blender renders). */}
+        {/* Responsive AVIF/WebP from tools/optimize_world.py. */}
         <img
-          src={`/world/scene-${scene}-1280.webp`}
+          src={`/world/scene-${scene}-1344.webp`}
           alt={on ? alt : ""}
           aria-hidden={!on}
           width={1600}
@@ -83,14 +66,6 @@ function SceneLayer({
           draggable={false}
         />
       </picture>
-      {animate &&
-        [1, 2, 3].map((k) => (
-          <picture className="w-frame" key={k} style={{ "--k": k } as React.CSSProperties}>
-            <source type="image/avif" srcSet={frameSet(scene, k, "avif")} sizes={SIZES} />
-            <source type="image/webp" srcSet={frameSet(scene, k, "webp")} sizes={SIZES} />
-            <img src={`/world/frame-${scene}-${k}-1280.webp`} alt="" aria-hidden width={1280} height={720} decoding="async" draggable={false} />
-          </picture>
-        ))}
     </div>
   );
 }
@@ -288,9 +263,10 @@ export default function WorldPortfolio() {
         <div className="w-canvas" ref={canvasRef}>
           <div className="w-stage" style={stageStyle}>
             {[...seen].map((sc) => (
-              <SceneLayer key={sc} scene={sc} on={sc === scene} alt={t.world.map} first={sc === seen[0]} animate={animate && !hidden && sc === scene} />
+              <SceneLayer key={sc} scene={sc} on={sc === scene} alt={t.world.map} first={sc === seen[0]} />
             ))}
 
+            <SeaMotion scene={scene} running={animate && !hidden} />
             <WorldLife time={time} sky={sky} />
 
             <span className="w-pin" style={{ left: `${landmark.x}%`, top: `${landmark.y}%` }} aria-hidden>

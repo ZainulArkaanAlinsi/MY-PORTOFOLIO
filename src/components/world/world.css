@@ -226,17 +226,18 @@ html.dark .world {
   position: absolute;
   inset: 0;
 }
-/* Wind/wave loop: each extra frame swells in and out, offset by a quarter cycle. */
-.w-frame {
+/* WebGL sea and palm movement over the still image (SeaMotion.tsx). */
+.w-sea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  will-change: opacity;
-  animation: w-frame 9s ease-in-out infinite;
-  animation-delay: calc(var(--k) * -2.25s);
+  pointer-events: none;
+  transition: opacity 0.9s ease;
 }
-@keyframes w-frame {
-  0%, 100% { opacity: 0; }
-  25% { opacity: 1; }
-  50% { opacity: 0; }
+.w-sea[data-on="true"] {
+  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .w-scene {

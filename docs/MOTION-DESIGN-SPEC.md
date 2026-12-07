@@ -33,7 +33,7 @@ only (wave/foam/palm frames, a bird now and then). No camera drift, no shake.
 | Return to overview | 1.3 s | `cubic-bezier(.45,0,.2,1)` |
 | Scene change (time/weather) | 1.6 s crossfade | ease |
 | Pointer parallax | damped by the camera transition | follows camera easing |
-| Motion frames (waves, foam, palms) | 9 s loop, 3 frames, quarter-cycle offsets | ease-in-out |
+| Sea ripple, glints, palm sway (WebGL, `SeaMotion.tsx`) | continuous, 30 fps | sine waves with slow gusts |
 
 Intro rules: plays once per session on desktop, never blocks content (UI is usable the moment it appears),
 skip button, `prefers-reduced-motion` and data-saver go straight to the overview. Mobile: scene fade only (no camera).
@@ -47,18 +47,21 @@ Subtle pointer parallax (a few px) gives a sense of depth; it is off on touch an
 
 ## 5. Depth
 
-The scene is one Blender render with one perspective, so there are no cut-out layers. Depth comes from the render
+The scene is one image with one perspective, so there are no cut-out layers. Depth comes from the render
 (atmospheric haze, shadows) plus: stage vs bird layer offset on pointer move, and a vignette outside the stage that
 dims the world when a panel is open.
 
 ## 6. Environment
 
-Real: waves, foam and palm sway (Blender frames, looped), light/weather variants as separate renders, rain streaks
-and birds (rare, one at a time). Not done on purpose: moving cars and pedestrians. They are baked as static props;
-overlaying sprites on a render looks fake and cannot follow the road in perspective without a 3D pass.
+Stills: Blender renders (composition and camera) turned photoreal with Magnific image-to-image (Flux.2 Klein,
+1344x768, free tier), one per light/weather state, all relit from the same day image so nothing moves between them.
+Motion: one WebGL quad ripples the water and sways the palm crowns, limited by `public/world/mask.png`; buildings
+are never resampled. Rain streaks and birds stay as CSS/SVG. Not done on purpose: moving cars and pedestrians.
+The mask polygons are traced by hand in `tools/optimize_world.py`; retrace them if the composition changes.
 
 ## 7. Performance rules
 
-- Camera = one `transform` transition on `.w-stage`. No infinite animation inside the stage except frame opacity.
-- Frames load after 1.8 s, only for the visible scene, pause when the tab is hidden, off for reduced motion / data saver.
-- No `backdrop-filter` over the stage. Measured: 60 fps idle and during camera moves with the machine otherwise idle.
+- Camera = one `transform` transition on `.w-stage`. No infinite CSS animation inside the stage.
+- The sea canvas starts after 1.8 s, runs at 30 fps, stops when the tab is hidden, and is off for reduced motion,
+  data saver or no WebGL.
+- No `backdrop-filter` over the stage. Measured on the dev machine: 60 fps with the sea running.
