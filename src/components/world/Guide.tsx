@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useApp } from "@/i18n/provider";
 import type { DistrictId } from "@/data/world";
+import { LivingPhoto } from "./LivingPhoto";
 
 // A cut-out of the owner who greets visitors, strolls along the bottom of the
 // scene and says something about the place they opened. It is a photo, not a
-// 3D model: movement is walking-bob, hop, wave-tilt and speech.
+// 3D model: LivingPhoto puppets it (breathing, blink, mouth, head, walk).
 const SPOTS = [58, 72, 84, 66]; // percent from the left edge of the scene
 
 export function Guide({ section, still }: { section: Exclude<DistrictId, "home">; still: boolean }) {
@@ -47,8 +48,7 @@ export function Guide({ section, still }: { section: Exclude<DistrictId, "home">
         aria-label={g.next}
         onClick={() => setStep((s) => ({ ...s, line: (s.line + 1) % lines.length, hop: s.hop + 1 }))}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={`${section}-${step.hop}`} src="/world/guide.webp" alt="" width={196} height={394} draggable={false} />
+        <LivingPhoto walking={step.walking} speech={lines[step.line % lines.length]} hop={step.hop} still={still} />
         <span aria-hidden />
       </button>
     </div>
