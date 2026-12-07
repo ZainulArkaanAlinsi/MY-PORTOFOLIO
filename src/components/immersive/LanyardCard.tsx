@@ -74,10 +74,13 @@ export default function LanyardCard({
     [rot]
   );
 
+  // window listeners of the current drag; abort() removes them all
+  const listeners = useRef<AbortController | null>(null);
+
   const onUp = useCallback(() => {
     if (!dragging.current) return;
     dragging.current = false;
-    window.removeEventListener('pointermove', onMove);
+    listeners.current?.abort();
     animate(scale, 1, { type: 'spring', stiffness: 300, damping: 20 });
     if (reduce) {
       rot.set(0);
@@ -92,7 +95,7 @@ export default function LanyardCard({
       restDelta: 0.1,
       onComplete: startSway,
     });
-  }, [onMove, reduce, rot, scale, startSway]);
+  }, [reduce, rot, scale, startSway]);
 
   const onDown = useCallback(
     (e: React.PointerEvent) => {
@@ -102,11 +105,18 @@ export default function LanyardCard({
       dragging.current = true;
       vel.current = { deg: rot.get(), t: performance.now(), v: 0 };
       animate(scale, 1.05, { type: 'spring', stiffness: 300, damping: 20 });
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp, { once: true });
+      listeners.current?.abort();
+      const ac = new AbortController();
+      listeners.current = ac;
+      window.addEventListener('pointermove', onMove, { signal: ac.signal });
+      window.addEventListener('pointerup', onUp, { signal: ac.signal });
+      window.addEventListener('pointercancel', onUp, { signal: ac.signal });
     },
     [onMove, onUp, rot, scale]
   );
+
+  // unmount mid-drag: drop the window listeners
+  useEffect(() => () => listeners.current?.abort(), []);
 
   return (
     <div className="relative flex select-none flex-col items-center pt-2">

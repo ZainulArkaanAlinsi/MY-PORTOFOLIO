@@ -88,52 +88,8 @@ export async function getGithubProjects(): Promise<Project[]> {
 
     return mapped.sort((a, b) => b.stars - a.stars);
   } catch (error) {
-    console.warn('Error fetching GitHub projects, falling back to mock projects:', error);
-    return [
-      {
-        id: 101,
-        name: 'jne-attendance-mobile',
-        description: 'Cross-platform mobile attendance tracking app built with Flutter. Integrates location tracking (geofencing) and biometric check-in with offline sync capabilities.',
-        language: 'Dart',
-        stars: 24,
-        forks: 5,
-        htmlUrl: `https://github.com/${username}/jne-attendance-mobile`,
-        demoUrl: 'https://jne-attendance.web.app',
-        topics: ['flutter', 'dart', 'geofencing', 'offline-sync', 'firebase']
-      },
-      {
-        id: 102,
-        name: 'jne-admin-dashboard',
-        description: 'Next.js administrative command center for JNE Martapura. Includes real-time employee tracking, leave balances, automated overtime calculations, and Bento-grid layouts.',
-        language: 'TypeScript',
-        stars: 18,
-        forks: 3,
-        htmlUrl: `https://github.com/${username}/jne-admin-dashboard`,
-        demoUrl: 'https://jne-admin.web.app',
-        topics: ['nextjs', 'typescript', 'tailwind-css', 'firestore', 'charts']
-      },
-      {
-        id: 103,
-        name: 'payroll-attendance-management',
-        description: 'Laravel and Livewire payroll module integrating time and attendance records to automate payslip generation, tax calculations, and attendance deductions.',
-        language: 'PHP',
-        stars: 12,
-        forks: 2,
-        htmlUrl: `https://github.com/${username}/payroll-attendance-management`,
-        demoUrl: undefined,
-        topics: ['laravel', 'php', 'livewire', 'payroll', 'mysql']
-      },
-      {
-        id: 104,
-        name: 'antigravity-ui-core',
-        description: 'Premium glassmorphism and HSL-color CSS design component library tailored for React and Next.js projects.',
-        language: 'TypeScript',
-        stars: 32,
-        forks: 7,
-        htmlUrl: `https://github.com/${username}/antigravity-ui-core`,
-        demoUrl: 'https://antigravity-ui.vercel.app',
-        topics: ['react', 'nextjs', 'glassmorphism', 'design-system']
-      }
-    ];
+    // Never show invented repos: an empty list only hides the "more repos" count.
+    console.warn('Error fetching GitHub projects:', error);
+    return [];
   }
 }

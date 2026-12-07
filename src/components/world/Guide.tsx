@@ -12,7 +12,7 @@ import { LivingPhoto } from "./LivingPhoto";
 const SPOTS = [58, 72, 84, 66]; // percent from the left edge of the scene
 
 export function Guide({ section, still }: { section: Exclude<DistrictId, "home">; still: boolean }) {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   const g = t.world.guide;
   const lines = g.lines[section];
   const [step, setStep] = useState({ section, line: 0, spot: 0, walking: false, hop: 0 });
@@ -36,7 +36,7 @@ export function Guide({ section, still }: { section: Exclude<DistrictId, "home">
 
   if (gone) return null;
   return (
-    <div className="w-guide" style={{ left: `${SPOTS[step.spot]}%` }} data-walking={step.walking}>
+    <div className="w-guide" style={{ left: `${lang === "ar" ? 100 - SPOTS[step.spot] : SPOTS[step.spot]}%` }} data-walking={step.walking}>
       <div className="w-guide__bubble" role="status">
         <p key={`${section}-${step.line}`}>{lines[step.line % lines.length]}</p>
         <button onClick={() => setGone(true)} aria-label={t.world.close}>
@@ -49,7 +49,7 @@ export function Guide({ section, still }: { section: Exclude<DistrictId, "home">
         onClick={() => setStep((s) => ({ ...s, line: (s.line + 1) % lines.length, hop: s.hop + 1 }))}
       >
         <LivingPhoto walking={step.walking} speech={lines[step.line % lines.length]} hop={step.hop} still={still} />
-        <span aria-hidden />
+        <span className="w-guide__shadow" aria-hidden />
       </button>
     </div>
   );

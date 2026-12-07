@@ -65,7 +65,7 @@ void main(){
 }`;
 
 export function LivingPhoto({ walking, speech, hop, still }: { walking: boolean; speech: string; hop: number; still: boolean }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const box = useRef<HTMLSpanElement>(null);
   const [failed, setFailed] = useState(false);
   // live values read by the render loop without restarting it
   const state = useRef({ walking: false, talkUntil: 0, waveUntil: 0 });
@@ -81,14 +81,30 @@ export function LivingPhoto({ walking, speech, hop, still }: { walking: boolean;
   }, [hop]);
 
   useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
+    const host = box.current;
+    if (!host) return;
+    // A fresh canvas per run, released on cleanup: browsers allow only ~16 live
+    // WebGL contexts, and the guide mounts again on every section change.
+    const canvas = document.createElement("canvas");
+    canvas.width = W * 2;
+    canvas.height = H * 2;
+    host.appendChild(canvas);
     const gl = canvas.getContext("webgl", { premultipliedAlpha: true });
     const fail = () => requestAnimationFrame(() => setFailed(true));
+    const release = () => {
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.remove();
+    };
     if (!gl) {
+      release();
       fail();
       return;
     }
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setFailed(true);
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
     const program = gl.createProgram()!;
     for (const [type, source] of [
       [gl.VERTEX_SHADER, VERT],
@@ -101,6 +117,8 @@ export function LivingPhoto({ walking, speech, hop, still }: { walking: boolean;
     }
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      canvas.removeEventListener("webglcontextlost", onLost);
+      release();
       fail();
       return;
     }
@@ -149,9 +167,9 @@ export function LivingPhoto({ walking, speech, hop, still }: { walking: boolean;
         if (now > nextBlink + 140) nextBlink = now + 2200 + Math.random() * 3200;
         gl.uniform1f(u.t, (now / 1000) % 600);
         gl.uniform1f(u.walk, walk);
-        gl.uniform1f(u.talk, now < s.talkUntil ? 1 : 0);
-        gl.uniform1f(u.blink, now > nextBlink && now < nextBlink + 140 ? 1 : 0);
-        gl.uniform1f(u.wave, Math.max(0, Math.min(1, (s.waveUntil - now) / 600)));
+        gl.uniform1f(u.talk, !still && now < s.talkUntil ? 1 : 0);
+        gl.uniform1f(u.blink, !still && now > nextBlink && now < nextBlink + 140 ? 1 : 0);
+        gl.uniform1f(u.wave, still ? 0 : Math.max(0, Math.min(1, (s.waveUntil - now) / 600)));
         gl.uniform2f(u.look, look.x, look.y);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
@@ -172,6 +190,8 @@ export function LivingPhoto({ walking, speech, hop, still }: { walking: boolean;
       dead = true;
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      release();
     };
   }, [still]);
 
@@ -179,5 +199,5 @@ export function LivingPhoto({ walking, speech, hop, still }: { walking: boolean;
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={PHOTO} alt="" width={196} height={394} draggable={false} />;
   }
-  return <canvas ref={ref} width={W * 2} height={H * 2} aria-hidden />;
+  return <span ref={box} className="w-photo" aria-hidden />;
 }

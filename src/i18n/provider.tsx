@@ -19,6 +19,9 @@ const AppCtx = createContext<Ctx | null>(null);
 export function AppProviders({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>('en');
   const [theme, setThemeState] = useState<Theme>('light');
+  // BOOT (layout.tsx) already set <html> before paint; leave it alone until
+  // the saved values are in state, or it flashes back to light/LTR.
+  const [ready, setReady] = useState(false);
 
   // hydrate from storage / system (deferred so we never setState in the effect body)
   useEffect(() => {
@@ -32,20 +35,22 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       } catch {
         /* ignore */
       }
+      setReady(true);
     });
     return () => cancelAnimationFrame(raf);
   }, []);
 
   // reflect theme on <html>
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-  }, [theme]);
+    if (ready) document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme, ready]);
 
   // reflect language + direction on <html>
   useEffect(() => {
+    if (!ready) return;
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  }, [lang]);
+  }, [lang, ready]);
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
@@ -66,16 +71,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem('theme', next);
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }, []);
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  }, [theme, setTheme]);
 
   return (
     <AppCtx.Provider value={{ lang, setLang, t: DICT[lang], theme, setTheme, toggleTheme }}>

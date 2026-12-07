@@ -146,7 +146,6 @@ export default function WorldPortfolio() {
       conn?.saveData ||
       !window.matchMedia(DESKTOP).matches ||
       sessionStorage.getItem("w-intro") === "1";
-    if (!skip) sessionStorage.setItem("w-intro", "1");
     let t2 = 0;
     const raf = requestAnimationFrame(() => {
       if (skip) {
@@ -154,6 +153,7 @@ export default function WorldPortfolio() {
         return;
       }
       requestAnimationFrame(() => {
+        sessionStorage.setItem("w-intro", "1");
         setIntro("play");
         t2 = window.setTimeout(() => setIntro("done"), INTRO_MS);
       });
@@ -196,13 +196,15 @@ export default function WorldPortfolio() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      const el = e.target instanceof Element ? e.target : null;
+      if (el && el.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === "Escape") {
         setActive("home");
         return;
       }
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const el = e.target as HTMLElement | null;
-      if (el && el.closest("input, textarea, select, [role=tab], [role=tablist]")) return;
+      if (el && el.closest("[role=tab], [role=tablist]")) return;
       const ids: DistrictId[] = ["home", ...hotspots.map((h) => h.id)];
       setActive((cur) => {
         const i = ids.indexOf(cur);
@@ -213,6 +215,11 @@ export default function WorldPortfolio() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [lang]);
+
+  // Every way of switching (click, keys, Escape) opens the new panel at its top.
+  useEffect(() => {
+    if (window.matchMedia(DESKTOP).matches) panelRef.current?.scrollTo({ top: 0 });
+  }, [active]);
 
   const focus = hotspots.find((h) => h.id === active);
   const inside = (interiors as readonly string[]).includes(active);
@@ -250,14 +257,14 @@ export default function WorldPortfolio() {
 
         <div className="w-tools">
           <ExperienceSwitch variant="inline" />
-          <div className="w-switch" role="group" aria-label="Language">
+          <div className="w-switch" role="group" aria-label={t.world.a11y.language}>
             {LANGS.map((l) => (
               <button key={l.code} aria-pressed={l.code === lang} aria-label={l.name} onClick={() => setLang(l.code)}>
                 {l.label}
               </button>
             ))}
           </div>
-          <button className="w-theme" onClick={toggleTheme} aria-label="Toggle dark mode">
+          <button className="w-theme" onClick={toggleTheme} aria-label={t.world.a11y.theme}>
             {theme === "dark" ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
           </button>
         </div>
@@ -301,7 +308,7 @@ export default function WorldPortfolio() {
 
           {active === "home" && intro === "done" && <p className="w-hint">{t.world.explore}</p>}
           {intro !== "done" && (
-            <div className="w-intro" aria-hidden={intro !== "play"}>
+            <div className="w-intro" inert={intro !== "play"}>
               <p>{t.world.intro}</p>
               <button onClick={skipIntro}>{t.world.skip}</button>
             </div>
