@@ -231,5 +231,6 @@ Sebutkan tiga hal:
 | 7 Des 2026 | Redesain: pulau miniatur satu frame di desktop, layout vertikal terpisah di mobile. Menggantikan bagian 4 dan 6. Hero = render AI orisinal (Magnific) yang dioptimasi lewat Python. |
 | 7 Des 2026 | World 2.0: pulau diganti scene 3D asli (Blender/Cycles, `tools/world3d/`), 8 kondisi cahaya (pagi, siang, golden, blue hour, malam, mendung, hujan, usai hujan), 3 frame gerak per scene (ombak, busa, palem), crossfade lambat. Panel diredesain (kartu, ikon, animasi masuk). Animasi di dalam layer kamera dilarang (memaksa re-raster, FPS jatuh). |
 | 7 Des 2026 | Scene World diganti versi fotorealistis (render Blender sebagai acuan, image-to-image Magnific, 1344x768). Gerak laut dan palem lewat WebGL, menggantikan frame Blender. Keterbatasan: resolusi tier gratis, agak lembut di layar besar. |
+| 7 Des 2026 | World: klik About, Skills, Work, Contact = kamera menukik lalu masuk ke interior (gambar AI). Journey menyusul. Pemutar musik: pengunjung menempel link Spotify sendiri (embed resmi, tanpa koneksi akun, tanpa autoplay, link disimpan di browser). |
 | 6 Okt 2026 | Webhook GitHub memverifikasi HMAC-SHA256 dan tertutup jika secret tidak ada. |
 | 6 Okt 2026 | Route demo dan komponen lamanya dihapus (`PortfolioClient`, `components/ui/`, `components/gitstats/`, `data/profile.json`, `getGithubUserStats`). |

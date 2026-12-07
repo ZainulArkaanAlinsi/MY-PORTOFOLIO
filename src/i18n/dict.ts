@@ -54,6 +54,7 @@ export interface AppDict {
   world: {
     overview: string; close: string; back: string; explore: string; map: string; intro: string; skip: string; keys: string;
     experience: string; contactLead: string; repo: string; tools: string;
+    music: { title: string; placeholder: string; play: string; invalid: string; hint: string };
     env: {
       title: string; time: string; weather: string; auto: string;
       times: { morning: string; day: string; golden: string; dusk: string; night: string };
@@ -207,6 +208,7 @@ const en: AppDict = {
   world: {
     overview: 'Overview', close: 'Close', back: 'All projects', explore: 'Tap a building to explore', map: 'Portfolio map', intro: 'A world built by code', skip: 'Skip', keys: '← → to move, Esc to go back',
     experience: 'Experience', contactLead: 'Find me here', repo: 'Source on GitHub', tools: 'Tools',
+    music: { title: 'Music', placeholder: 'Paste a Spotify link', play: 'Play', invalid: 'That is not a Spotify link.', hint: 'Paste a song, album or playlist link and listen while you explore. Log in to Spotify in this browser for full songs.' },
     env: {
       title: 'Environment', time: 'Time of day', weather: 'Weather', auto: 'Auto',
       times: { morning: 'Morning', day: 'Day', golden: 'Golden hour', dusk: 'Dusk', night: 'Night' },
@@ -360,6 +362,7 @@ const id: AppDict = {
   world: {
     overview: 'Ringkasan', close: 'Tutup', back: 'Semua proyek', explore: 'Ketuk bangunan untuk menjelajah', map: 'Peta portofolio', intro: 'Dunia yang dibangun dengan kode', skip: 'Lewati', keys: '← → untuk pindah, Esc untuk kembali',
     experience: 'Pengalaman', contactLead: 'Temukan saya di sini', repo: 'Kode di GitHub', tools: 'Alat',
+    music: { title: 'Musik', placeholder: 'Tempel link Spotify', play: 'Putar', invalid: 'Itu bukan link Spotify.', hint: 'Tempel link lagu, album, atau playlist, lalu dengarkan sambil menjelajah. Login Spotify di browser ini supaya lagunya penuh.' },
     env: {
       title: 'Suasana', time: 'Waktu', weather: 'Cuaca', auto: 'Otomatis',
       times: { morning: 'Pagi', day: 'Siang', golden: 'Sore keemasan', dusk: 'Senja', night: 'Malam' },
@@ -513,6 +516,7 @@ const ar: AppDict = {
   world: {
     overview: 'نظرة عامة', close: 'إغلاق', back: 'كل المشاريع', explore: 'اضغط على مبنى للاستكشاف', map: 'خريطة الأعمال', intro: 'عالم بُني بالكود', skip: 'تخطي', keys: '← → للتنقل، Esc للعودة',
     experience: 'الخبرة', contactLead: 'تجدني هنا', repo: 'الكود على GitHub', tools: 'الأدوات',
+    music: { title: 'الموسيقى', placeholder: 'ألصق رابط Spotify', play: 'تشغيل', invalid: 'هذا ليس رابط Spotify.', hint: 'ألصق رابط أغنية أو ألبوم أو قائمة تشغيل واستمع أثناء التجول. سجّل الدخول إلى Spotify في هذا المتصفح لسماع الأغاني كاملة.' },
     env: {
       title: 'الأجواء', time: 'الوقت', weather: 'الطقس', auto: 'تلقائي',
       times: { morning: 'الصباح', day: 'النهار', golden: 'الساعة الذهبية', dusk: 'الغروب', night: 'الليل' },

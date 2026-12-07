@@ -5,11 +5,13 @@ import { Moon, Sun } from "lucide-react";
 import { LANGS } from "@/i18n/dict";
 import { useApp } from "@/i18n/provider";
 import { profile } from "@/data/portfolio";
-import { WORLD_ASPECT, hotspots, landmark, type DistrictId } from "@/data/world";
+import { WORLD_ASPECT, hotspots, landmark, type DistrictId, interiors } from "@/data/world";
 import { AboutPanel, ContactPanel, HomePanel, JourneyPanel, SkillsPanel, WorkPanel } from "./Panels";
 import ExperienceSwitch from "@/components/ExperienceSwitch";
 import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Scene, type Sky, type TimeMode } from "./Life";
 import { SeaMotion } from "./SeaMotion";
+import { Interiors } from "./Interiors";
+import { MusicPanel } from "./MusicPanel";
 import "./world.css";
 
 const DESKTOP = "(min-width: 1024px)";
@@ -212,11 +214,12 @@ export default function WorldPortfolio() {
   }, [lang]);
 
   const focus = hotspots.find((h) => h.id === active);
+  const inside = (interiors as readonly string[]).includes(active);
   const view = focus ?? HOME_VIEW;
   const moving = isDesktop && box;
   const introView = intro !== "done";
   const aim = introView && intro === "pre" ? INTRO_VIEW : view;
-  const zoom = introView && intro === "pre" ? INTRO_VIEW.zoom : focus ? focus.zoom : HOME_VIEW.zoom;
+  const zoom = introView && intro === "pre" ? INTRO_VIEW.zoom : focus ? focus.zoom * (inside ? 1.7 : 1) : HOME_VIEW.zoom;
   const stageStyle = moving
     ? ({
         transform: camera(box, aim.x, aim.y, zoom, intro === "done" && !focus ? par : undefined, lang === "ar"),
@@ -227,7 +230,7 @@ export default function WorldPortfolio() {
   const navIds = ["about", "skills", "work", "journey", "contact"] as const;
 
   return (
-    <div className="world" data-intro={intro} data-focus={active !== "home"}>
+    <div className="world" data-intro={intro} data-focus={active !== "home"} data-inside={inside}>
       <header className="w-header">
         <button className="w-brand" onClick={() => go("home")} aria-label={t.world.overview}>
           {profile.handle}
@@ -261,12 +264,13 @@ export default function WorldPortfolio() {
 
       <main className="w-main">
         <div className="w-canvas" ref={canvasRef}>
+          <Interiors active={active} load={animate} />
           <div className="w-stage" style={stageStyle}>
             {[...seen].map((sc) => (
               <SceneLayer key={sc} scene={sc} on={sc === scene} alt={t.world.map} first={sc === seen[0]} />
             ))}
 
-            <SeaMotion scene={scene} running={animate && !hidden} />
+            <SeaMotion scene={scene} running={animate && !hidden && !inside} />
             <WorldLife time={time} sky={sky} />
 
             <span className="w-pin" style={{ left: `${landmark.x}%`, top: `${landmark.y}%` }} aria-hidden>
@@ -290,6 +294,7 @@ export default function WorldPortfolio() {
             ))}
           </div>
 
+          <MusicPanel />
           <EnvPanel time={time} autoOn={timePick === "auto"} sky={sky} setTime={setTimePick} setSky={setSky} />
 
           {active === "home" && intro === "done" && <p className="w-hint">{t.world.explore}</p>}

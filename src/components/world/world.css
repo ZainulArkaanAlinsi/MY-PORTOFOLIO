@@ -45,8 +45,8 @@ html.dark .world {
   box-sizing: border-box;
 }
 
-.world button,
-.world a {
+:where(.world) button,
+:where(.world) a {
   font: inherit;
   color: inherit;
 }
@@ -1364,3 +1364,73 @@ a.w-cert:hover {
   [dir="rtl"] .w-sections { left: auto; right: 28px; }
 }
 [dir="rtl"] .w-env { right: auto; left: 14px; align-items: flex-start; }
+
+/* ---------- entering a building: dive, then cross into the close-up ---------- */
+.w-insides {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.w-inside {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.22);
+  transition: opacity 0.55s ease, transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.w-inside img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
+}
+.w-inside[data-on="true"] {
+  opacity: 1;
+  transform: scale(1);
+  /* waits for the camera to be most of the way in */
+  transition: opacity 0.7s ease 0.6s, transform 1.9s cubic-bezier(0.16, 1, 0.3, 1) 0.6s;
+}
+/* slow handheld-free drift once inside */
+.w-inside[data-on="true"] img { animation: w-drift 22s ease-in-out 2.2s infinite alternate; }
+@keyframes w-drift {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.07) translate3d(-1.2%, -0.6%, 0); }
+}
+.world[data-inside="true"] :is(.w-hot, .w-pin, .w-hint) { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+.world[data-inside="true"] .w-canvas::after { background: linear-gradient(90deg, rgba(6, 14, 16, 0.4), transparent 55%); }
+[dir="rtl"] .w-inside img { transform-origin: 40% 50%; object-position: 38% 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .w-inside, .w-inside[data-on="true"] { transform: none; transition: none; }
+  .w-inside[data-on="true"] img { animation: none; }
+}
+
+/* ---------- music (Spotify embed) ---------- */
+.w-music { position: absolute; z-index: 7; right: 14px; bottom: 56px; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 8px; }
+[dir="rtl"] .w-music { right: auto; left: 14px; align-items: flex-start; }
+.w-music__btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--w-line); border-radius: 999px; background: var(--w-panel); color: var(--w-ink);
+  font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 8px 22px rgba(10, 30, 30, 0.18);
+}
+.w-music__panel {
+  width: min(340px, calc(100vw - 28px)); padding: 14px; border: 1px solid var(--w-line); border-radius: 20px;
+  background: var(--w-panel); color: var(--w-ink); box-shadow: 0 20px 50px rgba(10, 30, 30, 0.3);
+  animation: w-rise 0.35s var(--w-ease) both;
+}
+.w-music__panel[hidden] { display: none; }
+.w-music__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 13px; }
+.w-music__head button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 999px; background: none; color: inherit; cursor: pointer; }
+.w-music form { display: flex; gap: 6px; margin-bottom: 10px; }
+.w-music input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid var(--w-line); border-radius: 12px; background: var(--w-paper); color: var(--w-ink); font-size: 16px; }
+.w-music form button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--w-accent); color: var(--w-accent-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.w-music iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
+.w-music__hint, .w-music__err { margin: 0; font-size: 12px; line-height: 1.6; color: var(--w-muted); }
+.w-music__err { margin-bottom: 8px; color: #b3261e; }
+@media (max-width: 1023px) {
+  .w-music { right: 10px; bottom: 10px; }
+  .w-music__btn span { display: none; }
+  .w-music[data-open="true"] { position: fixed; z-index: 40; bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .w-music__panel { animation: none; } }

@@ -25,3 +25,6 @@ export const hotspots: readonly Hotspot[] = [
 
 // The tower is the studio itself: a landmark pin, not a navigation target.
 export const landmark = { x: 37.3, y: 9 } as const;
+
+/** Districts that have a close-up "inside" image (public/world/inside-<id>-*). */
+export const interiors = ["about", "skills", "work", "contact"] as const;

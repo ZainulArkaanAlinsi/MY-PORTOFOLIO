@@ -79,6 +79,16 @@ def main() -> int:
                 r.save(dest, **opts)
                 total += dest.stat().st_size
         print(f"{scene}: ok ({img.width}x{img.height})")
+    # Close-ups shown after the camera enters a building: i_<id>.png
+    for src in sorted(src_dir.glob("i_*.png")):
+        img = Image.open(src).convert("RGB")
+        for width in (960, 1344):
+            r = img.resize((width, round(width * 9 / 16)), Image.LANCZOS)
+            for ext, opts in (("avif", {"quality": 66, "speed": 4}), ("webp", {"quality": 84, "method": 6})):
+                dest = OUT / f"inside-{src.stem[2:]}-{width}.{ext}"
+                r.save(dest, **opts)
+                total += dest.stat().st_size
+        print(f"inside {src.stem[2:]}: ok")
     build_mask()
     print(f"total {total / 1024:.0f} KB")
     return 0

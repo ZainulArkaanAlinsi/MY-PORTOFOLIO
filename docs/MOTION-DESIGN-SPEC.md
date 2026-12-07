@@ -65,3 +65,9 @@ The mask polygons are traced by hand in `tools/optimize_world.py`; retrace them 
 - The sea canvas starts after 1.8 s, runs at 30 fps, stops when the tab is hidden, and is off for reduced motion,
   data saver or no WebGL.
 - No `backdrop-filter` over the stage. Measured on the dev machine: 60 fps with the sea running.
+
+## 8. Entering a building
+
+Dive: camera goes to `zoom x 1.7` (1.15 s). At 0.6 s the interior fades in (0.7 s) while scaling 1.22 -> 1
+(1.9 s, expo-out), then drifts slowly. Closing reverses it. Interiors are dusk images used at any time of day.
+Journey has no interior yet and only zooms. Sea motion pauses while inside.
