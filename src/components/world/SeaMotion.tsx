@@ -21,12 +21,14 @@ void main(){
   if (a < 0.01) { gl_FragColor = vec4(0.0); return; }
   float near = smoothstep(0.28, 1.0, uv.y);            // closer water moves more
   vec2 q = uv * vec2(1.7778, 1.0);
+  // long, slow swells instead of fine ripples, so the picture never looks stirred
   vec2 wave = vec2(
-    sin(q.y * 190.0 - t * 1.7 + sin(q.x * 31.0 + t * 0.6)) + 0.6 * sin((q.x + q.y) * 97.0 + t * 1.1),
-    sin(q.x * 120.0 + t * 1.3 + sin(q.y * 43.0 - t * 0.8)) + 0.6 * sin(q.y * 71.0 - t * 2.1));
-  vec2 off = wave * (0.0006 + 0.0017 * near) * m.r;
-  float gust = 0.65 + 0.35 * sin(t * 0.43 + uv.x * 5.0);
-  off += vec2(sin(t * 1.6 + uv.x * 40.0 + uv.y * 25.0), 0.35 * sin(t * 2.3 + uv.x * 60.0)) * 0.0026 * gust * m.g;
+    sin(q.y * 70.0 - t * 0.9 + sin(q.x * 9.0 + t * 0.3) * 1.5) + 0.45 * sin((q.x * 0.6 + q.y) * 46.0 + t * 0.7),
+    sin(q.x * 52.0 + t * 0.7 + sin(q.y * 14.0 - t * 0.4)) + 0.45 * sin(q.y * 38.0 - t * 1.1));
+  vec2 off = wave * (0.0005 + 0.0013 * near) * m.r;
+  // palm crowns lean as one piece with the wind, plus a light flutter at the tips
+  float gust = 0.6 + 0.4 * sin(t * 0.35 + uv.x * 2.0);
+  off += vec2(sin(t * 0.9 + uv.x * 7.0) * 0.0022 * gust + sin(t * 3.1 + uv.y * 90.0) * 0.00035, 0.25 * sin(t * 1.2 + uv.x * 9.0) * 0.0015) * m.g;
   vec3 c = texture2D(img, uv + off).rgb;
   float glint = step(0.992, hash(floor(q * 300.0))) * pow(max(0.0, sin(t * 2.2 + hash(floor(q * 300.0).yx) * 6.283)), 8.0);
   c += glint * m.r * near * 0.35 * dot(c, vec3(0.33));

@@ -10,6 +10,7 @@ import { AboutPanel, ContactPanel, HomePanel, JourneyPanel, SkillsPanel, WorkPan
 import ExperienceSwitch from "@/components/ExperienceSwitch";
 import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Scene, type Sky, type TimeMode } from "./Life";
 import { SeaMotion } from "./SeaMotion";
+import { Atmosphere } from "./Atmosphere";
 import { Interiors } from "./Interiors";
 import { MusicPanel } from "./MusicPanel";
 import { Guide } from "./Guide";
@@ -302,6 +303,7 @@ export default function WorldPortfolio() {
             ))}
           </div>
 
+          <Atmosphere scene={scene} running={animate && !hidden && !inside} />
           {active !== "home" && <Guide section={active} still={reduced || hidden} />}
           <MusicPanel />
           <EnvPanel time={time} autoOn={timePick === "auto"} sky={sky} setTime={setTimePick} setSky={setSky} />

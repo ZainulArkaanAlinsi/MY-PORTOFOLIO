@@ -4,18 +4,17 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useApp } from "@/i18n/provider";
 import type { DistrictId } from "@/data/world";
-import { LivingPhoto } from "./LivingPhoto";
+import { Avatar3D } from "./Avatar3D";
 
-// A cut-out of the owner who greets visitors, strolls along the bottom of the
-// scene and says something about the place they opened. It is a photo, not a
-// 3D model: LivingPhoto puppets it (breathing, blink, mouth, head, walk).
+// The owner as a small 3D game character who greets visitors, strolls along the
+// bottom of the scene and says something about the place they opened.
 const SPOTS = [58, 72, 84, 66]; // percent from the left edge of the scene
 
 export function Guide({ section, still }: { section: Exclude<DistrictId, "home">; still: boolean }) {
   const { t, lang } = useApp();
   const g = t.world.guide;
   const lines = g.lines[section];
-  const [step, setStep] = useState({ section, line: 0, spot: 0, walking: false, hop: 0 });
+  const [step, setStep] = useState({ section, line: 0, spot: 0, prev: 0, walking: false, hop: 0 });
   const [gone, setGone] = useState(false);
   // a new place restarts the conversation
   if (step.section !== section) setStep({ ...step, section, line: 0 });
@@ -25,7 +24,7 @@ export function Guide({ section, still }: { section: Exclude<DistrictId, "home">
     let stop = 0;
     const stroll = window.setInterval(() => {
       if (document.hidden) return;
-      setStep((s) => ({ ...s, spot: (s.spot + 1) % SPOTS.length, line: (s.line + 1) % 3, walking: true }));
+      setStep((s) => ({ ...s, prev: s.spot, spot: (s.spot + 1) % SPOTS.length, line: (s.line + 1) % 3, walking: true }));
       stop = window.setTimeout(() => setStep((s) => ({ ...s, walking: false })), 2600);
     }, 8000);
     return () => {
@@ -33,6 +32,9 @@ export function Guide({ section, still }: { section: Exclude<DistrictId, "home">
       window.clearTimeout(stop);
     };
   }, [still, gone]);
+
+  // which way the stroll goes on screen (mirrored for Arabic)
+  const dir = ((SPOTS[step.spot] >= SPOTS[step.prev]) !== (lang === "ar") ? 1 : -1) as 1 | -1;
 
   if (gone) return null;
   return (
@@ -48,7 +50,7 @@ export function Guide({ section, still }: { section: Exclude<DistrictId, "home">
         aria-label={g.next}
         onClick={() => setStep((s) => ({ ...s, line: (s.line + 1) % lines.length, hop: s.hop + 1 }))}
       >
-        <LivingPhoto walking={step.walking} speech={lines[step.line % lines.length]} hop={step.hop} still={still} />
+        <Avatar3D walking={step.walking} dir={dir} hop={step.hop} talk={lines[step.line % lines.length]} still={still} />
         <span className="w-guide__shadow" aria-hidden />
       </button>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Cloud, CloudRain, CloudSun, Droplets, Moon, Sparkles, Sun, Sunrise, Sunset } from "lucide-react";
 import { useApp } from "@/i18n/provider";
 import "./life.css";
@@ -36,7 +36,7 @@ export function sceneFor(time: TimeMode, sky: Sky): Scene {
   return time;
 }
 
-/** Light motion on top of the render: rain streaks and a bird now and then.
+/** Light motion on top of the render: a bird now and then (rain lives in Atmosphere).
  *  The water, light and wet ground themselves are in the pre-rendered images. */
 export default function WorldLife({ time, sky }: { time: TimeMode; sky: Sky }) {
   const [paused, setPaused] = useState(false);
@@ -59,10 +59,6 @@ export default function WorldLife({ time, sky }: { time: TimeMode; sky: Sky }) {
         <g className="wl-bird">{bird}</g>
         <g className="wl-bird wl-bird--1">{bird}</g>
       </svg>
-      <div className="wl-rain">
-        <i />
-        <i />
-      </div>
     </div>
   );
 }
@@ -85,11 +81,29 @@ export function EnvPanel({
 }) {
   const { t } = useApp();
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const e = t.world.env;
+
+  // close on a click anywhere else, or Escape
+  useEffect(() => {
+    if (!open) return;
+    const down = (ev: PointerEvent) => {
+      if (!box.current?.contains(ev.target as Node)) setOpen(false);
+    };
+    const key = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("keydown", key);
+    };
+  }, [open]);
   const Icon = TIME_ICON[time];
 
   return (
-    <div className="w-env">
+    <div className="w-env" ref={box}>
       <button
         className="w-env__btn"
         aria-expanded={open}
