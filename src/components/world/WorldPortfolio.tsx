@@ -8,6 +8,7 @@ import { profile } from "@/data/portfolio";
 import { WORLD_ASPECT, hotspots, landmark, type DistrictId } from "@/data/world";
 import { AboutPanel, ContactPanel, HomePanel, JourneyPanel, SkillsPanel, WorkPanel } from "./Panels";
 import ExperienceSwitch from "@/components/ExperienceSwitch";
+import WorldLife, { EnvPanel, timeFromClock, type Sky, type TimeMode } from "./Life";
 import "./world.css";
 
 const DESKTOP = "(min-width: 1024px)";
@@ -41,6 +42,9 @@ export default function WorldPortfolio() {
   const { t, lang, setLang, theme, toggleTheme } = useApp();
   const [active, setActive] = useState<DistrictId>("home");
   const [box, setBox] = useState<Box | null>(null);
+  const [timePick, setTimePick] = useState<TimeMode | "auto">("auto");
+  const [clockTime, setClockTime] = useState<TimeMode>("day");
+  const [sky, setSky] = useState<Sky>("clear");
   const canvasRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const isDesktop = useSyncExternalStore(
@@ -56,6 +60,15 @@ export default function WorldPortfolio() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  // Auto mode follows the visitor's local clock; checked again every few minutes.
+  useEffect(() => {
+    const tick = () => setClockTime(timeFromClock());
+    tick();
+    const id = window.setInterval(tick, 5 * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const time: TimeMode = timePick === "auto" ? clockTime : timePick;
 
   const go = useCallback((id: DistrictId) => {
     setActive(id);
@@ -125,13 +138,13 @@ export default function WorldPortfolio() {
             <picture>
               <source
                 type="image/avif"
-                srcSet="/world/island-640.avif 640w, /world/island-960.avif 960w, /world/island-1344.avif 1344w"
-                sizes="max(100vw, 140vh)"
+                srcSet="/world/island-640.avif 640w, /world/island-960.avif 960w, /world/island-1344.avif 1344w, /world/island-1920.avif 1920w, /world/island-2688.avif 2688w"
+                sizes="(min-width: 1024px) max(180vw, 252vh), 150vw"
               />
               <source
                 type="image/webp"
-                srcSet="/world/island-640.webp 640w, /world/island-960.webp 960w, /world/island-1344.webp 1344w"
-                sizes="max(100vw, 140vh)"
+                srcSet="/world/island-640.webp 640w, /world/island-960.webp 960w, /world/island-1344.webp 1344w, /world/island-1920.webp 1920w, /world/island-2688.webp 2688w"
+                sizes="(min-width: 1024px) max(180vw, 252vh), 150vw"
               />
               {/* Responsive AVIF/WebP prepared by tools/optimize_hero.py. */}
               <img
@@ -144,6 +157,8 @@ export default function WorldPortfolio() {
                 draggable={false}
               />
             </picture>
+
+            <WorldLife time={time} sky={sky} />
 
             <span className="w-pin" style={{ left: `${landmark.x}%`, top: `${landmark.y}%` }} aria-hidden>
               {profile.handle}
@@ -165,6 +180,8 @@ export default function WorldPortfolio() {
               </button>
             ))}
           </div>
+
+          <EnvPanel time={time} autoOn={timePick === "auto"} sky={sky} setTime={setTimePick} setSky={setSky} />
 
           {active === "home" && <p className="w-hint">{t.world.explore}</p>}
         </div>

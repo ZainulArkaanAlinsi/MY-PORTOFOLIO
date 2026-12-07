@@ -54,6 +54,12 @@ export interface AppDict {
   world: {
     overview: string; close: string; back: string; explore: string; map: string;
     experience: string; contactLead: string; repo: string; tools: string;
+    env: {
+      title: string; time: string; weather: string; auto: string;
+      times: { morning: string; day: string; golden: string; dusk: string; night: string };
+      skies: { clear: string; cloudy: string; rain: string; after: string };
+      note: string;
+    };
   };
 }
 
@@ -201,6 +207,12 @@ const en: AppDict = {
   world: {
     overview: 'Overview', close: 'Close', back: 'All projects', explore: 'Tap a building to explore', map: 'Portfolio map',
     experience: 'Experience', contactLead: 'Find me here', repo: 'Source on GitHub', tools: 'Tools',
+    env: {
+      title: 'Environment', time: 'Time of day', weather: 'Weather', auto: 'Auto',
+      times: { morning: 'Morning', day: 'Day', golden: 'Golden hour', dusk: 'Dusk', night: 'Night' },
+      skies: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Light rain', after: 'After rain' },
+      note: 'Visual presets, not live weather.',
+    },
   },
 };
 
@@ -348,6 +360,12 @@ const id: AppDict = {
   world: {
     overview: 'Ringkasan', close: 'Tutup', back: 'Semua proyek', explore: 'Ketuk bangunan untuk menjelajah', map: 'Peta portofolio',
     experience: 'Pengalaman', contactLead: 'Temukan saya di sini', repo: 'Kode di GitHub', tools: 'Alat',
+    env: {
+      title: 'Suasana', time: 'Waktu', weather: 'Cuaca', auto: 'Otomatis',
+      times: { morning: 'Pagi', day: 'Siang', golden: 'Sore keemasan', dusk: 'Senja', night: 'Malam' },
+      skies: { clear: 'Cerah', cloudy: 'Berawan', rain: 'Hujan ringan', after: 'Usai hujan' },
+      note: 'Preset visual, bukan cuaca nyata.',
+    },
   },
 };
 
@@ -495,6 +513,12 @@ const ar: AppDict = {
   world: {
     overview: 'نظرة عامة', close: 'إغلاق', back: 'كل المشاريع', explore: 'اضغط على مبنى للاستكشاف', map: 'خريطة الأعمال',
     experience: 'الخبرة', contactLead: 'تجدني هنا', repo: 'الكود على GitHub', tools: 'الأدوات',
+    env: {
+      title: 'الأجواء', time: 'الوقت', weather: 'الطقس', auto: 'تلقائي',
+      times: { morning: 'الصباح', day: 'النهار', golden: 'الساعة الذهبية', dusk: 'الغروب', night: 'الليل' },
+      skies: { clear: 'صافٍ', cloudy: 'غائم', rain: 'مطر خفيف', after: 'بعد المطر' },
+      note: 'إعدادات بصرية، وليست طقسًا حقيقيًا.',
+    },
   },
 };
 

@@ -193,10 +193,11 @@ html.dark .world {
 /* Phones: crop in so the island fills the frame instead of floating small. */
 @media (max-width: 1023px) {
   .w-canvas {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 5 / 4;
   }
+  /* Height-limited crop; nudged left so the Contact pier stays inside the frame. */
   .w-stage {
-    width: max(150cqw, calc(100cqh * 1.75));
+    translate: -54% -50%;
   }
 }
 
