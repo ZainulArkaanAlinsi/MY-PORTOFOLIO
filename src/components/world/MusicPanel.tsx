@@ -87,21 +87,6 @@ export function MusicPanel() {
 
   return (
     <div className="w-music" data-open={open}>
-      {nudge && !open && (
-        <div className="w-music__nudge" role="status">
-          <p>{m.nudge}</p>
-          <button
-            onClick={() => {
-              setNudge(false);
-              markNudge();
-            }}
-            aria-label={t.world.close}
-          >
-            <X size={12} aria-hidden />
-          </button>
-        </div>
-      )}
-
       <button className="w-music__btn" aria-expanded={open} data-playing={!!embed} onClick={toggle}>
         <span className="w-music__disc" aria-hidden>
           <Music size={15} />
@@ -173,6 +158,21 @@ export function MusicPanel() {
             </p>
           )}
           <p className="w-music__hint">{m.hint}</p>
+        </div>
+      )}
+      {/* the column is reversed, so this sits above the button */}
+      {nudge && !open && (
+        <div className="w-music__nudge" role="status">
+          <p>{m.nudge}</p>
+          <button
+            onClick={() => {
+              setNudge(false);
+              markNudge();
+            }}
+            aria-label={t.world.close}
+          >
+            <X size={12} aria-hidden />
+          </button>
         </div>
       )}
     </div>

@@ -1568,7 +1568,7 @@ html.dark .w-shelf[data-kind="books"] li:nth-child(2n) { color: #fff; }
 
 /* four journey tabs: wrap instead of pushing the panel sideways */
 .w-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 18px; max-width: 100%; }
-.w-tabs .w-tab { padding-inline: 4px; white-space: nowrap; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+.w-tabs .w-tab { padding-inline: 4px; font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
 @media (min-width: 1024px) { .w-sections { overflow-x: hidden; } }
 
 .w-photo { display: block; }
