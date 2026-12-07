@@ -21,220 +21,6 @@
   animation-play-state: paused !important;
 }
 
-/* ---------- time of day: grade the render, then tint it ---------- */
-
-.w-stage img {
-  transition: filter 1.6s ease;
-}
-.w-stage:has(.wl[data-time="morning"]) img {
-  filter: brightness(1.03) saturate(1.05) sepia(0.08);
-}
-.w-stage:has(.wl[data-time="golden"]) img {
-  filter: brightness(1.02) saturate(1.18) sepia(0.2) hue-rotate(-6deg);
-}
-.w-stage:has(.wl[data-time="dusk"]) img {
-  filter: brightness(0.8) saturate(0.95) sepia(0.12) hue-rotate(8deg);
-}
-.w-stage:has(.wl[data-time="night"]) img {
-  filter: brightness(0.52) saturate(0.78) hue-rotate(12deg);
-}
-.w-stage:has(.wl[data-sky="after"]) img {
-  filter: contrast(1.05) saturate(1.12);
-}
-.w-stage:has(.wl[data-sky="rain"]) img,
-.w-stage:has(.wl[data-sky="cloudy"]) img {
-  filter: saturate(0.86) brightness(0.96);
-}
-/* time wins over weather for the grade; weather adds its own tint below */
-.w-stage:has(.wl[data-time="golden"][data-sky]) img {
-  filter: brightness(1.02) saturate(1.18) sepia(0.2) hue-rotate(-6deg);
-}
-.w-stage:has(.wl[data-time="dusk"][data-sky]) img {
-  filter: brightness(0.8) saturate(0.95) sepia(0.12) hue-rotate(8deg);
-}
-.w-stage:has(.wl[data-time="night"][data-sky]) img {
-  filter: brightness(0.52) saturate(0.78) hue-rotate(12deg);
-}
-.w-stage:has(.wl[data-time="morning"][data-sky]) img {
-  filter: brightness(1.03) saturate(1.05) sepia(0.08);
-}
-
-.wl-tint {
-  position: absolute;
-  inset: 0;
-  mix-blend-mode: multiply;
-  transition: background-color 1.6s ease;
-  background-color: transparent;
-}
-.wl[data-time="morning"] .wl-tint--time {
-  background-color: rgba(255, 228, 196, 0.35);
-}
-.wl[data-time="golden"] .wl-tint--time {
-  background-color: rgba(255, 172, 96, 0.42);
-}
-.wl[data-time="dusk"] .wl-tint--time {
-  background-color: rgba(112, 94, 170, 0.5);
-}
-.wl[data-time="night"] .wl-tint--time {
-  background-color: rgba(14, 28, 66, 0.62);
-}
-.wl[data-sky="cloudy"] .wl-tint--sky {
-  background-color: rgba(128, 138, 152, 0.26);
-}
-.wl[data-sky="rain"] .wl-tint--sky {
-  background-color: rgba(88, 102, 124, 0.4);
-}
-.wl[data-sky="after"] .wl-tint--sky {
-  background-color: rgba(214, 226, 236, 0.18);
-}
-
-/* ---------- sea ---------- */
-
-.wl-ripple {
-  mix-blend-mode: soft-light;
-  opacity: 0.17;
-  animation: wl-drift-a 38s linear infinite;
-}
-.wl-ripple--b {
-  opacity: 0.12;
-  animation: wl-drift-b 61s linear infinite;
-}
-@keyframes wl-drift-a {
-  to {
-    transform: translate(46px, 18px);
-  }
-}
-@keyframes wl-drift-b {
-  to {
-    transform: translate(-70px, 30px);
-  }
-}
-
-.wl-glint {
-  opacity: 0;
-  mix-blend-mode: soft-light;
-  transition: opacity 1.6s ease;
-}
-.wl[data-time="golden"] .wl-glint {
-  opacity: 0.5;
-}
-.wl[data-time="night"] .wl-glint {
-  opacity: 0.3;
-}
-
-.wl-foam path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dasharray: 46 34;
-  opacity: 0.18;
-  animation: wl-foam 6.5s ease-in-out infinite;
-}
-@keyframes wl-foam {
-  0% {
-    stroke-dashoffset: 0;
-    opacity: 0.12;
-  }
-  50% {
-    opacity: 0.5;
-  }
-  100% {
-    stroke-dashoffset: -80;
-    opacity: 0.12;
-  }
-}
-
-/* ---------- wet ground ---------- */
-
-.wl-puddles {
-  opacity: 0;
-  transition: opacity 1.4s ease;
-}
-.wl[data-sky="rain"] .wl-puddles,
-.wl[data-sky="after"] .wl-puddles {
-  opacity: 1;
-}
-.wl-sheen {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: linear-gradient(118deg, transparent 28%, rgba(255, 255, 255, 0.22) 47%, transparent 64%);
-  mix-blend-mode: overlay;
-  transition: opacity 1.4s ease;
-}
-.wl[data-sky="rain"] .wl-sheen,
-.wl[data-sky="after"] .wl-sheen {
-  opacity: 1;
-}
-
-/* ---------- clouds ---------- */
-
-.wl-clouds i {
-  position: absolute;
-  left: 0;
-  width: 24%;
-  height: 11%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 60%,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(214, 224, 236, 0.7) 45%,
-    rgba(200, 212, 228, 0) 72%
-  );
-  filter: blur(7px);
-  opacity: 0.5;
-  transform: translateX(-140%);
-  animation: wl-cloud 190s linear infinite;
-  transition: opacity 1.4s ease;
-}
-.wl-clouds i:nth-child(1) {
-  top: 2%;
-  animation-delay: -40s;
-}
-.wl-clouds i:nth-child(2) {
-  top: 14%;
-  width: 30%;
-  height: 13%;
-  animation-duration: 240s;
-  animation-delay: -150s;
-}
-.wl-clouds i:nth-child(3) {
-  top: 26%;
-  width: 20%;
-  animation-duration: 160s;
-  animation-delay: -95s;
-  opacity: 0.4;
-}
-.wl-clouds i:nth-child(4) {
-  top: 7%;
-  width: 26%;
-  animation-duration: 210s;
-  animation-delay: -10s;
-  opacity: 0.35;
-}
-@keyframes wl-cloud {
-  to {
-    transform: translateX(520%);
-  }
-}
-.wl[data-sky="cloudy"] .wl-clouds i,
-.wl[data-sky="rain"] .wl-clouds i {
-  opacity: 0.95;
-  background: radial-gradient(
-    ellipse at 50% 60%,
-    rgba(236, 240, 246, 0.95) 0%,
-    rgba(168, 180, 196, 0.85) 48%,
-    rgba(150, 164, 182, 0) 74%
-  );
-}
-.wl[data-time="night"] .wl-clouds i {
-  opacity: 0.18;
-}
-.wl[data-time="dusk"] .wl-clouds i {
-  opacity: 0.45;
-}
-
 /* ---------- rain ---------- */
 
 .wl-rain {
@@ -274,217 +60,43 @@
   }
 }
 
-/* ---------- night: windows, street lamps, stars ---------- */
 
-.wl-lights {
-  mix-blend-mode: screen;
-  opacity: 0;
-  transition: opacity 1.8s ease;
-}
-.wl[data-time="dusk"] .wl-lights {
-  opacity: 0.55;
-}
-.wl[data-time="night"] .wl-lights {
-  opacity: 1;
-}
-.wl-win {
-  animation: wl-win-0 23s steps(1) infinite;
-}
-.wl-win--1 {
-  animation-name: wl-win-1;
-  animation-duration: 31s;
-}
-.wl-win--2 {
-  animation-name: wl-win-2;
-  animation-duration: 41s;
-}
-/* a few windows go dark for a while, others come on: lights change slowly */
-@keyframes wl-win-0 {
-  0%, 62% { opacity: 1; }
-  62.1%, 78% { opacity: 0.12; }
-  78.1%, 100% { opacity: 1; }
-}
-@keyframes wl-win-1 {
-  0%, 20% { opacity: 0.2; }
-  20.1%, 88% { opacity: 1; }
-  88.1%, 100% { opacity: 0.2; }
-}
-@keyframes wl-win-2 {
-  0%, 35% { opacity: 1; }
-  35.1%, 52% { opacity: 0.1; }
-  52.1%, 100% { opacity: 0.9; }
-}
-.wl-stars {
-  opacity: 0;
-  transition: opacity 1.8s ease;
-}
-.wl[data-time="night"] .wl-stars {
-  opacity: 0.85;
-}
-.wl-stars circle {
-  animation: wl-twinkle 4s ease-in-out infinite;
-}
-@keyframes wl-twinkle {
-  50% {
-    opacity: 0.35;
-  }
-}
 
-/* ---------- activities (rare, one at a time per type) ---------- */
+/* ---------- birds: rare, one crossing at a time, in the sky above the horizon ---------- */
 
-.wl-boat,
-.wl-bike,
-.wl-walker,
-.wl-bird {
-  opacity: 0;
-}
-.wl-boat {
-  animation: wl-boat 120s linear infinite;
-  animation-delay: -6s;
-}
-.wl-boat__bob {
-  animation: wl-bob 3.4s ease-in-out infinite;
-}
-@keyframes wl-bob {
-  50% {
-    transform: translateY(-1.6px) rotate(0.8deg);
-  }
-}
-@keyframes wl-boat {
-  0% {
-    transform: translate(-50px, 520px);
-    opacity: 0;
-  }
-  3% {
-    opacity: 1;
-  }
-  58% {
-    opacity: 1;
-  }
-  61% {
-    transform: translate(300px, 730px);
-    opacity: 0;
-  }
-  100% {
-    transform: translate(300px, 730px);
-    opacity: 0;
-  }
-}
-
-.wl-bike--fwd {
-  animation: wl-bike-fwd 70s linear infinite;
-  animation-delay: -4s;
-}
-.wl-bike--back {
-  animation: wl-bike-back 70s linear infinite;
-  animation-delay: -39s;
-}
-/* road polyline: (338,405) (467,485) (540,530) (610,572) (690,580) (722,612) (748,627) */
-@keyframes wl-bike-fwd {
-  0% { transform: translate(338px, 405px); opacity: 0; }
-  1% { transform: translate(338px, 405px); opacity: 1; }
-  5% { transform: translate(467px, 485px); }
-  7.5% { transform: translate(540px, 530px); }
-  9.8% { transform: translate(610px, 572px); }
-  12% { transform: translate(690px, 580px); }
-  13.1% { transform: translate(722px, 612px); }
-  14% { transform: translate(748px, 627px); opacity: 1; }
-  14.6% { transform: translate(748px, 627px); opacity: 0; }
-  100% { transform: translate(748px, 627px); opacity: 0; }
-}
-@keyframes wl-bike-back {
-  0% { transform: translate(748px, 627px); opacity: 0; }
-  1% { transform: translate(748px, 627px); opacity: 1; }
-  1.9% { transform: translate(722px, 612px); }
-  3.1% { transform: translate(690px, 580px); }
-  5.2% { transform: translate(610px, 572px); }
-  7.5% { transform: translate(540px, 530px); }
-  10% { transform: translate(467px, 485px); }
-  14% { transform: translate(338px, 405px); opacity: 1; }
-  14.6% { transform: translate(338px, 405px); opacity: 0; }
-  100% { transform: translate(338px, 405px); opacity: 0; }
-}
-
-.wl-walker {
-  animation: wl-walk 96s linear infinite;
-  animation-delay: -12s;
-}
-.wl-walker__bob {
-  animation: wl-step 0.62s ease-in-out infinite;
-}
-@keyframes wl-step {
-  50% {
-    transform: translateY(-1px);
-  }
-}
-@keyframes wl-walk {
-  0% { transform: translate(455px, 502px); opacity: 0; }
-  1% { transform: translate(455px, 502px); opacity: 1; }
-  15% { transform: translate(600px, 580px); opacity: 1; }
-  16% { transform: translate(600px, 580px); opacity: 0; }
-  100% { transform: translate(600px, 580px); opacity: 0; }
-}
-
-.wl-bird--0 {
-  animation: wl-fly-0 83s linear infinite;
-  animation-delay: -9s;
-}
-.wl-bird--1 {
-  animation: wl-fly-1 83s linear infinite;
-  animation-delay: -31s;
-}
-.wl-bird--2 {
-  animation: wl-fly-2 83s linear infinite;
-  animation-delay: -34s;
-}
-@keyframes wl-fly-0 {
-  0% { transform: translate(1380px, 96px); opacity: 0; }
-  1% { opacity: 1; }
-  24% { transform: translate(-40px, 170px); opacity: 1; }
-  25%, 100% { transform: translate(-40px, 170px); opacity: 0; }
-}
-@keyframes wl-fly-1 {
-  0% { transform: translate(-40px, 250px); opacity: 0; }
-  1% { opacity: 1; }
-  20% { transform: translate(1380px, 190px); opacity: 1; }
-  21%, 100% { transform: translate(1380px, 190px); opacity: 0; }
-}
-@keyframes wl-fly-2 {
-  0% { transform: translate(-60px, 262px); opacity: 0; }
-  1% { opacity: 1; }
-  20% { transform: translate(1360px, 206px); opacity: 1; }
-  21%, 100% { transform: translate(1360px, 206px); opacity: 0; }
-}
+.wl-bird { animation: wl-fly-0 71s linear infinite; animation-delay: -9s; }
+.wl-bird--1 { animation: wl-fly-1 97s linear infinite; animation-delay: -52s; }
 .wl-bird__wing {
   fill: none;
-  stroke: #3b3a36;
-  stroke-width: 1.5;
+  stroke: #2f2f2c;
+  stroke-width: 2;
   stroke-linecap: round;
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: wl-flap 0.5s ease-in-out infinite;
+  animation: wl-flap 0.55s ease-in-out infinite;
 }
-@keyframes wl-flap {
-  50% {
-    transform: scaleY(-0.6);
-  }
+@keyframes wl-fly-0 {
+  0% { transform: translate(1700px, 130px); opacity: 0; }
+  1% { opacity: 1; }
+  22% { transform: translate(-60px, 210px); opacity: 1; }
+  23%, 100% { transform: translate(-60px, 210px); opacity: 0; }
 }
-.wl[data-time="night"] .wl-bird,
-.wl[data-sky="rain"] .wl-bird {
-  visibility: hidden;
+@keyframes wl-fly-1 {
+  0% { transform: translate(-60px, 300px); opacity: 0; }
+  1% { opacity: 1; }
+  18% { transform: translate(1700px, 230px); opacity: 1; }
+  19%, 100% { transform: translate(1700px, 230px); opacity: 0; }
 }
-
-/* ---------- reduced motion: keep the grade, drop the movement ---------- */
+@keyframes wl-flap { 50% { transform: scaleY(-0.6); } }
+.wl[data-scene="night"] .wl-bird,
+.wl[data-scene="blue"] .wl-bird,
+.wl[data-scene="rain"] .wl-bird { visibility: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wl *,
-  .wl *::before {
-    animation: none !important;
-  }
-  .wl-rain {
-    display: none;
-  }
+  .wl *, .wl *::before { animation: none !important; }
+  .wl-rain, .wl-bird { display: none; }
 }
+
 
 /* ---------- environment controls ---------- */
 
@@ -566,12 +178,44 @@
   outline-offset: 2px;
 }
 
-/* Night-only motion costs nothing in daylight. */
-.wl:not([data-time="night"]):not([data-time="dusk"]) .wl-win,
-.wl:not([data-time="night"]) .wl-stars circle {
-  animation-play-state: paused;
+/* ---------- environment panel: polish ---------- */
+.w-env__btn {
+  transition: transform 0.25s var(--w-ease), box-shadow 0.25s;
 }
-/* Rain streaks only run while it rains. */
-.wl:not([data-sky="rain"]) .wl-rain i {
-  animation-play-state: paused;
+.w-env__btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -12px rgba(20, 30, 28, 0.5); }
+.w-env__panel {
+  width: min(344px, calc(100vw - 28px));
+  padding: 16px;
+  border-radius: 22px;
+  box-shadow: 0 2px 6px rgba(10, 30, 30, 0.1), 0 24px 60px -14px rgba(10, 30, 30, 0.45);
+  transform-origin: top right;
+  animation: w-pop 0.32s var(--w-ease) both;
+  scrollbar-width: thin;
+}
+@keyframes w-pop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.w-env__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.w-env__row:last-of-type { grid-template-columns: repeat(2, 1fr); }
+.w-env__row button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 62px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--w-paper) 60%, #fff);
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 0.2s var(--w-ease), background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.w-env__row:last-of-type button { flex-direction: row; min-height: 48px; }
+.w-env__row button:hover { transform: translateY(-2px); border-color: var(--w-accent); }
+.w-env__row button[aria-pressed="true"] {
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--w-accent) 38%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-env__panel { animation: none; }
+  .w-env__btn, .w-env__row button { transition: none; }
 }

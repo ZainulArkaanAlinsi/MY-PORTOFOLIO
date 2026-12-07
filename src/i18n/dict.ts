@@ -52,7 +52,7 @@ export interface AppDict {
   preloader: string;
   availability: string;
   world: {
-    overview: string; close: string; back: string; explore: string; map: string;
+    overview: string; close: string; back: string; explore: string; map: string; intro: string; skip: string; keys: string;
     experience: string; contactLead: string; repo: string; tools: string;
     env: {
       title: string; time: string; weather: string; auto: string;
@@ -205,7 +205,7 @@ const en: AppDict = {
   preloader: 'Loading experience',
   availability: 'Available for internships & freelance',
   world: {
-    overview: 'Overview', close: 'Close', back: 'All projects', explore: 'Tap a building to explore', map: 'Portfolio map',
+    overview: 'Overview', close: 'Close', back: 'All projects', explore: 'Tap a building to explore', map: 'Portfolio map', intro: 'A world built by code', skip: 'Skip', keys: '← → to move, Esc to go back',
     experience: 'Experience', contactLead: 'Find me here', repo: 'Source on GitHub', tools: 'Tools',
     env: {
       title: 'Environment', time: 'Time of day', weather: 'Weather', auto: 'Auto',
@@ -358,7 +358,7 @@ const id: AppDict = {
   preloader: 'Memuat pengalaman',
   availability: 'Terbuka untuk magang & freelance',
   world: {
-    overview: 'Ringkasan', close: 'Tutup', back: 'Semua proyek', explore: 'Ketuk bangunan untuk menjelajah', map: 'Peta portofolio',
+    overview: 'Ringkasan', close: 'Tutup', back: 'Semua proyek', explore: 'Ketuk bangunan untuk menjelajah', map: 'Peta portofolio', intro: 'Dunia yang dibangun dengan kode', skip: 'Lewati', keys: '← → untuk pindah, Esc untuk kembali',
     experience: 'Pengalaman', contactLead: 'Temukan saya di sini', repo: 'Kode di GitHub', tools: 'Alat',
     env: {
       title: 'Suasana', time: 'Waktu', weather: 'Cuaca', auto: 'Otomatis',
@@ -511,7 +511,7 @@ const ar: AppDict = {
   preloader: 'جارٍ التحميل',
   availability: 'متاح للتدريب والعمل الحر',
   world: {
-    overview: 'نظرة عامة', close: 'إغلاق', back: 'كل المشاريع', explore: 'اضغط على مبنى للاستكشاف', map: 'خريطة الأعمال',
+    overview: 'نظرة عامة', close: 'إغلاق', back: 'كل المشاريع', explore: 'اضغط على مبنى للاستكشاف', map: 'خريطة الأعمال', intro: 'عالم بُني بالكود', skip: 'تخطي', keys: '← → للتنقل، Esc للعودة',
     experience: 'الخبرة', contactLead: 'تجدني هنا', repo: 'الكود على GitHub', tools: 'الأدوات',
     env: {
       title: 'الأجواء', time: 'الوقت', weather: 'الطقس', auto: 'تلقائي',

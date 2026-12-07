@@ -1,7 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Download } from "lucide-react";
+import {
+  Award,
+  ArrowUpRight,
+  Briefcase,
+  Check,
+  Code2,
+  Copy,
+  Database,
+  Download,
+  Layers,
+  Mail,
+  MapPin,
+  Smartphone,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
+import { SiGithub, SiLinkedin } from "./brand-icons";
 import {
   certifications,
   education,
@@ -16,24 +32,51 @@ import type { DistrictId } from "@/data/world";
 
 type Go = (id: DistrictId) => void;
 
+const GROUP_ICON = [Code2, Database, Smartphone, Layers, Wrench] as const;
+
+/** Section heading: icon badge + kicker + title. */
+function Head({ icon: Icon, kicker, children }: { icon: typeof Code2; kicker: string; children: React.ReactNode }) {
+  return (
+    <header className="w-head">
+      <span className="w-badge" aria-hidden>
+        <Icon size={20} />
+      </span>
+      <div>
+        <p className="w-kicker">{kicker}</p>
+        <h2 className="w-h">{children}</h2>
+      </div>
+    </header>
+  );
+}
+
 export function HomePanel({ go }: { go: Go }) {
   const t = useT();
   return (
     <>
-      <p className="w-kicker">{t.hero.greeting}</p>
-      <h1 className="w-h w-h--xl">{profile.shortName}</h1>
+      <div className="w-hero">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="w-avatar" src={profile.avatar} alt="" width={64} height={64} decoding="async" />
+        <div>
+          <p className="w-kicker">{t.hero.greeting}</p>
+          <h1 className="w-h w-h--xl">{profile.shortName}</h1>
+        </div>
+      </div>
       <p className="w-lead">{t.hero.role}</p>
       <p className="w-p">{t.hero.subheadline}</p>
       <p className="w-status">{t.availability}</p>
       <dl className="w-facts">
-        <dt>{t.about.labels.based}</dt>
+        <dt>
+          <MapPin size={14} aria-hidden /> {t.about.labels.based}
+        </dt>
         <dd>{profile.location}</dd>
-        <dt>{t.about.labels.focus}</dt>
+        <dt>
+          <Sparkles size={14} aria-hidden /> {t.about.labels.focus}
+        </dt>
         <dd>Next.js · Laravel · Flutter</dd>
       </dl>
       <div className="w-actions">
         <button className="w-btn" onClick={() => go("work")}>
-          {t.hero.viewProjects}
+          {t.hero.viewProjects} <ArrowUpRight size={16} aria-hidden />
         </button>
         <button className="w-btn w-btn--ghost" onClick={() => go("contact")}>
           {t.hero.contactMe}
@@ -47,23 +90,30 @@ export function AboutPanel() {
   const t = useT();
   return (
     <>
-      <p className="w-kicker">{t.nav.about}</p>
-      <h2 className="w-h">{t.about.headline}</h2>
-      <p className="w-lead">{t.about.standfirst}</p>
+      <Head icon={Sparkles} kicker={t.nav.about}>
+        {t.about.headline}
+      </Head>
+      <blockquote className="w-quote">{t.about.standfirst}</blockquote>
       {t.about.body.map((p) => (
         <p className="w-p" key={p.slice(0, 24)}>
           {p}
         </p>
       ))}
-      <dl className="w-facts">
-        <dt>{t.about.labels.role}</dt>
-        <dd>{t.hero.role}</dd>
-        <dt>{t.about.labels.experience}</dt>
-        <dd>{t.about.experienceValue}</dd>
-        <dt>{t.journey.education}</dt>
-        <dd>
-          {education[0].school} · {education[0].period}
-        </dd>
+      <dl className="w-cards">
+        <div>
+          <dt>{t.about.labels.role}</dt>
+          <dd>{t.hero.role}</dd>
+        </div>
+        <div>
+          <dt>{t.about.labels.experience}</dt>
+          <dd>{t.about.experienceValue}</dd>
+        </div>
+        <div className="w-cards__wide">
+          <dt>{t.journey.education}</dt>
+          <dd>
+            {education[0].school} · {education[0].period}
+          </dd>
+        </div>
       </dl>
     </>
   );
@@ -73,24 +123,31 @@ export function SkillsPanel() {
   const t = useT();
   return (
     <>
-      <p className="w-kicker">{t.skills.kicker}</p>
-      <h2 className="w-h">
+      <Head icon={Code2} kicker={t.skills.kicker}>
         {t.skills.headingPre} {t.skills.headingEm}
-      </h2>
-      {skillGroups.map((g, i) => (
-        <div className="w-group" key={g.label}>
-          <h3>{t.skills.categories[i] ?? g.label}</h3>
-          <div className="w-row">
-            {g.items.map((s) => (
-              <span className="w-chip" key={s.name}>
-                {s.name}
-              </span>
-            ))}
-          </div>
-        </div>
-      ))}
+      </Head>
+      <div className="w-skillgrid">
+        {skillGroups.map((g, i) => {
+          const Icon = GROUP_ICON[i % GROUP_ICON.length];
+          return (
+            <section className="w-skill" key={g.label} style={{ "--i": i } as React.CSSProperties}>
+              <h3>
+                <span className="w-skill__ico" aria-hidden>
+                  <Icon size={16} />
+                </span>
+                {t.skills.categories[i] ?? g.label}
+              </h3>
+              <ul>
+                {g.items.map((s) => (
+                  <li key={s.name}>{s.name}</li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
       <div className="w-group">
-        <h3>{t.world.tools}</h3>
+        <h3 className="w-sub">{t.world.tools}</h3>
         <div className="w-row">
           {tools.map((n) => (
             <span className="w-chip w-chip--accent" key={n}>
@@ -151,17 +208,27 @@ export function WorkPanel() {
 
   return (
     <>
-      <p className="w-kicker">{t.work.kicker}</p>
-      <h2 className="w-h">
+      <Head icon={Layers} kicker={t.work.kicker}>
         {t.work.headingPre} {t.work.headingEm}
-      </h2>
+      </Head>
       <ul className="w-list">
         {featuredProjects.map((p, i) => (
-          <li key={p.name}>
+          <li key={p.name} style={{ "--i": i } as React.CSSProperties}>
             <button className="w-proj" onClick={() => setOpen(i)}>
-              <strong>{p.name}</strong>
-              <span>{t.work.categories[i] ?? p.category}</span>
+              {p.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.image} alt="" width={120} height={60} loading="lazy" decoding="async" />
+              ) : (
+                <span className="w-proj__ph" aria-hidden>
+                  <Layers size={20} />
+                </span>
+              )}
+              <span className="w-proj__txt">
+                <strong>{p.name}</strong>
+                <span>{t.work.categories[i] ?? p.category}</span>
+              </span>
               <em>{p.year}</em>
+              <ArrowUpRight className="w-proj__go" size={16} aria-hidden />
             </button>
           </li>
         ))}
@@ -181,11 +248,10 @@ export function JourneyPanel() {
 
   return (
     <>
-      <p className="w-kicker">{t.journey.kicker}</p>
-      <h2 className="w-h">
+      <Head icon={Briefcase} kicker={t.journey.kicker}>
         {t.journey.headingPre} {t.journey.headingEm}
-      </h2>
-      <div className="w-tabs" role="tablist">
+      </Head>
+      <div className="w-tabs" role="tablist" aria-label={t.journey.kicker}>
         {tabs.map(([id, label]) => (
           <button
             key={id}
@@ -202,11 +268,18 @@ export function JourneyPanel() {
       {tab === "exp" && (
         <ol className="w-timeline">
           {experience.map((e, i) => (
-            <li key={e.company}>
-              <small>{e.period}</small>
+            <li key={e.company} style={{ "--i": i } as React.CSSProperties}>
+              <small className="w-when">{e.period}</small>
               <strong>{t.exp[i]?.role ?? e.role}</strong>
               <small>{e.company}</small>
               <p>{t.exp[i]?.description ?? e.description}</p>
+              <div className="w-row">
+                {e.tags.map((g) => (
+                  <span className="w-chip" key={g}>
+                    {g}
+                  </span>
+                ))}
+              </div>
             </li>
           ))}
         </ol>
@@ -216,7 +289,7 @@ export function JourneyPanel() {
         <ol className="w-timeline">
           {education.map((e) => (
             <li key={e.school}>
-              <small>{e.period}</small>
+              <small className="w-when">{e.period}</small>
               <strong>{e.school}</strong>
               <small>{t.edu.program}</small>
               <p>{t.edu.description}</p>
@@ -233,14 +306,20 @@ export function JourneyPanel() {
       )}
 
       {tab === "cert" && (
-        <div>
+        <div className="w-certs">
           {certifications.map((c, i) => {
             const body = (
               <>
-                <strong>{c.title}</strong>
-                <span>
-                  {c.issuer} · {c.year} · {t.journey.grades[i] ?? c.grade}
+                <span className="w-cert__ico" aria-hidden>
+                  <Award size={18} />
                 </span>
+                <span className="w-cert__txt">
+                  <strong>{c.title}</strong>
+                  <span>
+                    {c.issuer} · {c.year}
+                  </span>
+                </span>
+                <em>{t.journey.grades[i] ?? c.grade}</em>
               </>
             );
             return c.link ? (
@@ -275,32 +354,39 @@ export function ContactPanel() {
 
   return (
     <>
-      <p className="w-kicker">{t.contact.kicker}</p>
-      <h2 className="w-h">
+      <Head icon={Mail} kicker={t.contact.kicker}>
         {t.contact.headingPre} {t.contact.headingEm}
-      </h2>
+      </Head>
       <p className="w-status">{t.contact.available}</p>
       <p className="w-p">{t.contact.paragraph}</p>
-      <div className="w-contact">
-        <button onClick={copy}>
-          <span>
-            <small>Email</small>
-            <br />
-            {profile.email}
-          </span>
-          <small aria-live="polite">{copied ? t.contact.copied : t.contact.copy}</small>
-        </button>
+      <button className="w-mail" onClick={copy}>
+        <span className="w-mail__ico" aria-hidden>
+          <Mail size={20} />
+        </span>
+        <span className="w-mail__txt">
+          <small>Email</small>
+          {profile.email}
+        </span>
+        <span className="w-mail__act" aria-live="polite">
+          {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+          {copied ? t.contact.copied : t.contact.copy}
+        </span>
+      </button>
+      <div className="w-tiles">
         <a href={profile.social.github} target="_blank" rel="noopener noreferrer">
+          <SiGithub size={22} />
           <span>GitHub</span>
-          <ArrowUpRight size={16} aria-hidden />
+          <ArrowUpRight size={14} aria-hidden />
         </a>
         <a href={profile.social.linkedin} target="_blank" rel="noopener noreferrer">
+          <SiLinkedin size={22} />
           <span>LinkedIn</span>
-          <ArrowUpRight size={16} aria-hidden />
+          <ArrowUpRight size={14} aria-hidden />
         </a>
-        <a href={profile.cv} download>
+        <a className="w-tiles__wide" href={profile.cv} download>
+          <Download size={22} aria-hidden />
           <span>{t.hero.downloadResume}</span>
-          <Download size={16} aria-hidden />
+          <ArrowUpRight size={14} aria-hidden />
         </a>
       </div>
     </>

@@ -1,5 +1,5 @@
 // Layout of the miniature world: where each district sits on the hero render
-// (public/world/island-*.avif). x/y are percentages of the image, measured on
+// (public/world/scene-*.avif, from tools/world3d). x/y are percentages of the image, measured on
 // the source render. Change a position here and the hotspot, camera focus and
 // mobile anchor all follow.
 
@@ -13,15 +13,15 @@ export type Hotspot = {
   zoom: number;
 };
 
-export const WORLD_ASPECT = 1344 / 768;
+export const WORLD_ASPECT = 1600 / 900;
 
 export const hotspots: readonly Hotspot[] = [
-  { id: "about", x: 43.9, y: 59, zoom: 1.7 },
-  { id: "skills", x: 59.1, y: 35, zoom: 1.7 },
-  { id: "work", x: 72.5, y: 46, zoom: 1.7 },
-  { id: "journey", x: 59.1, y: 54, zoom: 1.7 },
-  { id: "contact", x: 83.5, y: 65.5, zoom: 1.8 },
+  { id: "about", x: 32, y: 59, zoom: 1.5 },
+  { id: "skills", x: 60.4, y: 56, zoom: 1.6 },
+  { id: "work", x: 60, y: 67, zoom: 1.4 },
+  { id: "journey", x: 52.3, y: 50.5, zoom: 1.5 },
+  { id: "contact", x: 54, y: 80, zoom: 1.55 },
 ] as const;
 
 // The tower is the studio itself: a landmark pin, not a navigation target.
-export const landmark = { x: 32.2, y: 13 } as const;
+export const landmark = { x: 37.3, y: 9 } as const;

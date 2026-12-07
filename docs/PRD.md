@@ -229,5 +229,6 @@ Sebutkan tiga hal:
 | 5 Okt 2026 | CV, pendidikan, dan pengalaman disesuaikan dengan CV terbaru. |
 | 6 Okt 2026 | PRD ini dibuat. |
 | 7 Des 2026 | Redesain: pulau miniatur satu frame di desktop, layout vertikal terpisah di mobile. Menggantikan bagian 4 dan 6. Hero = render AI orisinal (Magnific) yang dioptimasi lewat Python. |
+| 7 Des 2026 | World 2.0: pulau diganti scene 3D asli (Blender/Cycles, `tools/world3d/`), 8 kondisi cahaya (pagi, siang, golden, blue hour, malam, mendung, hujan, usai hujan), 3 frame gerak per scene (ombak, busa, palem), crossfade lambat. Panel diredesain (kartu, ikon, animasi masuk). Animasi di dalam layer kamera dilarang (memaksa re-raster, FPS jatuh). |
 | 6 Okt 2026 | Webhook GitHub memverifikasi HMAC-SHA256 dan tertutup jika secret tidak ada. |
 | 6 Okt 2026 | Route demo dan komponen lamanya dihapus (`PortfolioClient`, `components/ui/`, `components/gitstats/`, `data/profile.json`, `getGithubUserStats`). |

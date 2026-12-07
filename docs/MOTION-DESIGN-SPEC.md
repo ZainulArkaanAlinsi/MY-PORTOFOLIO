@@ -1,0 +1,64 @@
+# Motion Design Spec: Zainul.dev Living World
+
+Source of truth for motion. Updated 7 Des 2026.
+
+## 1. Reference analysis (and its limits)
+
+- **Reel 01** (`instagram.com/reel/DfnY4hMvnl5`): opened in the browser, played, and sampled with 3 screenshots
+  (about 8 s of a longer video). Caption: an architecture model turned into a real-estate website "in 30 mins".
+  Observed: a top-down isometric building cutaway with numbered hotspot pins, a floating detail card
+  (photo + price + CTA) anchored to the selected pin, a view switcher (Homes / Rooftop / Street), a floor selector,
+  and a camera that sits high and slow. Not observed: exact easing, camera path, transitions between views,
+  anything after about 8 s. Screenshots cannot show easing curves.
+- **Reel 02** (`instagram.com/reel/DgSsLYrgeC4`): not analysed. The browser connection dropped while opening it.
+  No local copy exists (`design-references/` is absent). Nothing is claimed about it.
+
+Principles taken (original implementation, no assets copied):
+1. One coherent high camera; content is pinned to places, not floating over them.
+2. Selecting a pin moves the view and opens a detail surface tied to that place.
+3. A view/mode switcher changes the *scene* (here: time of day and weather), not just a filter.
+
+## 2. Direction
+
+Calm, spatial, slow-in/slow-out. The camera only moves when the visitor acts, plus one intro. Idle = environment
+only (wave/foam/palm frames, a bird now and then). No camera drift, no shake.
+
+## 3. Timings and easing
+
+| Moment | Duration | Easing |
+|---|---|---|
+| Intro reveal (wide, high, slightly zoomed in, then settles on the overview) | 2.8 s | `cubic-bezier(.16,1,.3,1)` (expo-out) |
+| UI entrance after the camera lands | 0.6 s, 70 ms stagger | `cubic-bezier(.2,.7,.2,1)` |
+| Focus a landmark | 1.15 s | `cubic-bezier(.65,0,.35,1)` (in-out) |
+| Return to overview | 1.3 s | `cubic-bezier(.45,0,.2,1)` |
+| Scene change (time/weather) | 1.6 s crossfade | ease |
+| Pointer parallax | damped by the camera transition | follows camera easing |
+| Motion frames (waves, foam, palms) | 9 s loop, 3 frames, quarter-cycle offsets | ease-in-out |
+
+Intro rules: plays once per session on desktop, never blocks content (UI is usable the moment it appears),
+skip button, `prefers-reduced-motion` and data-saver go straight to the overview. Mobile: scene fade only (no camera).
+
+## 4. Camera
+
+Overview = whole island. Each landmark has its own zoom and aim offset (`src/data/world.ts`): About closer and low,
+Skills tighter on the lab, Work wide on the gallery, Journey on the campus, Contact on the Par Avion kiosk and pier.
+Keyboard: `←/→` step through landmarks, `Esc` returns to overview. The camera never moves while idle.
+Subtle pointer parallax (a few px) gives a sense of depth; it is off on touch and under reduced motion.
+
+## 5. Depth
+
+The scene is one Blender render with one perspective, so there are no cut-out layers. Depth comes from the render
+(atmospheric haze, shadows) plus: stage vs bird layer offset on pointer move, and a vignette outside the stage that
+dims the world when a panel is open.
+
+## 6. Environment
+
+Real: waves, foam and palm sway (Blender frames, looped), light/weather variants as separate renders, rain streaks
+and birds (rare, one at a time). Not done on purpose: moving cars and pedestrians. They are baked as static props;
+overlaying sprites on a render looks fake and cannot follow the road in perspective without a 3D pass.
+
+## 7. Performance rules
+
+- Camera = one `transform` transition on `.w-stage`. No infinite animation inside the stage except frame opacity.
+- Frames load after 1.8 s, only for the visible scene, pause when the tab is hidden, off for reduced motion / data saver.
+- No `backdrop-filter` over the stage. Measured: 60 fps idle and during camera moves with the machine otherwise idle.

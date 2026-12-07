@@ -92,3 +92,14 @@ Dibangun 7 Des 2026 di `src/components/pro/` (`ProPortfolio.tsx`, `pro.css`, sco
 - Selesai: kanvas, kamera, 6 panel, tiga bahasa, mode gelap, mobile dasar.
 - Belum: pengujian Lighthouse, 1920/768/430, bahasa Arab (RTL) di panel, render hero resolusi tinggi,
   pembersihan komponen lama (`components/immersive/`).
+
+## World 2.0 (7 Des 2026): scene 3D
+
+- Sumber: `tools/world3d/build.py` + `lib.py` (Blender 4.2 headless, Cycles CPU). `batch.sh` merender 8 scene
+  (`morning, day, golden, blue, night, cloudy, rain, after`) dan 3 fase gerak per scene (gelombang, busa, palem).
+- Web: `tools/optimize_world.py` -> `public/world/scene-<scene>-<w>.{avif,webp}` dan `frame-<scene>-<k>-<w>`.
+- `WorldPortfolio` memuat scene saat pertama dipilih; frame gerak dimuat setelah 1,8 dtk, hanya untuk scene aktif,
+  mati saat tab tersembunyi, `prefers-reduced-motion`, atau data saver.
+- Hotspot memakai proyeksi kamera Blender (`--json`), disalin ke `src/data/world.ts`.
+- Aturan performa: jangan menaruh animasi/transisi di dalam `.w-stage` selain opacity frame; backdrop-filter dilarang di
+  atas stage.

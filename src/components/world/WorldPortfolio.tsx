@@ -8,7 +8,7 @@ import { profile } from "@/data/portfolio";
 import { WORLD_ASPECT, hotspots, landmark, type DistrictId } from "@/data/world";
 import { AboutPanel, ContactPanel, HomePanel, JourneyPanel, SkillsPanel, WorkPanel } from "./Panels";
 import ExperienceSwitch from "@/components/ExperienceSwitch";
-import WorldLife, { EnvPanel, timeFromClock, type Sky, type TimeMode } from "./Life";
+import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Scene, type Sky, type TimeMode } from "./Life";
 import "./world.css";
 
 const DESKTOP = "(min-width: 1024px)";
@@ -19,13 +19,16 @@ const subscribeDesktop = (cb: () => void) => {
 };
 
 // Overview framing: slightly zoomed so the island clears the info panel.
-const HOME_VIEW = { x: 50, y: 47, zoom: 1 } as const;
+const HOME_VIEW = { x: 50, y: 50, zoom: 1 } as const;
+// Intro starts higher and tighter on the tower, then settles back to HOME_VIEW.
+const INTRO_VIEW = { x: 40, y: 38, zoom: 1.22 } as const;
+const INTRO_MS = 3000;
 
 type Box = { w: number; h: number };
 
 // Camera in pixels: put the focus point (percent of the render) at the middle
 // of the free area right of the panel, then clamp so the sea never runs out.
-function camera(box: Box, fx: number, fy: number, zoom: number) {
+function camera(box: Box, fx: number, fy: number, zoom: number, par = { x: 0, y: 0 }) {
   const stageW = Math.max(box.w, box.h * WORLD_ASPECT);
   const stageH = stageW / WORLD_ASPECT;
   const panel = Math.min(420, box.w * 0.34) + 28;
@@ -33,10 +36,71 @@ function camera(box: Box, fx: number, fy: number, zoom: number) {
   const py = (fy / 100 - 0.5) * stageH;
   const limX = (zoom * stageW - box.w) / 2;
   const limY = (zoom * stageH - box.h) / 2;
-  const tx = Math.max(-limX, Math.min(limX, panel / 2 - zoom * px));
-  const ty = Math.max(-limY, Math.min(limY, -zoom * py));
+  // a few px of pointer parallax on top of the clamped position gives depth without exposing the sea edge
+  const tx = Math.max(-limX, Math.min(limX, panel / 2 - zoom * px)) - par.x * 7;
+  const ty = Math.max(-limY, Math.min(limY, -zoom * py)) - par.y * 4;
   return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${zoom})`;
 }
+
+const SIZES = "(min-width: 1024px) max(100vw, 178vh), 150vw";
+const WIDTHS = [640, 960, 1280, 1600];
+const srcSet = (scene: Scene, ext: string) => WIDTHS.map((w) => `/world/scene-${scene}-${w}.${ext} ${w}w`).join(", ");
+
+const FRAME_WIDTHS = [960, 1280];
+const frameSet = (scene: Scene, k: number, ext: string) =>
+  FRAME_WIDTHS.map((w) => `/world/frame-${scene}-${k}-${w}.${ext} ${w}w`).join(", ");
+
+/** One light setup. When `animate` is on, three more renders of the same view
+ *  (waves, foam and palms at other moments of the wind cycle) fade over the
+ *  still one in a slow loop, so only the moving parts change. */
+function SceneLayer({
+  scene,
+  on,
+  alt,
+  first,
+  animate,
+}: {
+  scene: Scene;
+  on: boolean;
+  alt: string;
+  first: boolean;
+  animate: boolean;
+}) {
+  return (
+    <div className="w-scene" data-on={on} data-play={on && animate ? "" : undefined}>
+      <picture>
+        <source type="image/avif" srcSet={srcSet(scene, "avif")} sizes={SIZES} />
+        <source type="image/webp" srcSet={srcSet(scene, "webp")} sizes={SIZES} />
+        {/* Responsive AVIF/WebP from tools/optimize_world.py (Blender renders). */}
+        <img
+          src={`/world/scene-${scene}-1280.webp`}
+          alt={on ? alt : ""}
+          aria-hidden={!on}
+          width={1600}
+          height={900}
+          fetchPriority={first ? "high" : "auto"}
+          decoding="async"
+          draggable={false}
+        />
+      </picture>
+      {animate &&
+        [1, 2, 3].map((k) => (
+          <picture className="w-frame" key={k} style={{ "--k": k } as React.CSSProperties}>
+            <source type="image/avif" srcSet={frameSet(scene, k, "avif")} sizes={SIZES} />
+            <source type="image/webp" srcSet={frameSet(scene, k, "webp")} sizes={SIZES} />
+            <img src={`/world/frame-${scene}-${k}-1280.webp`} alt="" aria-hidden width={1280} height={720} decoding="async" draggable={false} />
+          </picture>
+        ))}
+    </div>
+  );
+}
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (cb: () => void) => {
+  const m = window.matchMedia(REDUCED);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 
 export default function WorldPortfolio() {
   const { t, lang, setLang, theme, toggleTheme } = useApp();
@@ -45,6 +109,8 @@ export default function WorldPortfolio() {
   const [timePick, setTimePick] = useState<TimeMode | "auto">("auto");
   const [clockTime, setClockTime] = useState<TimeMode>("day");
   const [sky, setSky] = useState<Sky>("clear");
+  const [intro, setIntro] = useState<"pre" | "play" | "done">("pre");
+  const [par, setPar] = useState({ x: 0, y: 0 });
   const canvasRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const isDesktop = useSyncExternalStore(
@@ -69,6 +135,77 @@ export default function WorldPortfolio() {
     return () => window.clearInterval(id);
   }, []);
   const time: TimeMode = timePick === "auto" ? clockTime : timePick;
+  const scene = sceneFor(time, sky);
+  const reduced = useSyncExternalStore(
+    subscribeReduced,
+    () => window.matchMedia(REDUCED).matches,
+    () => true,
+  );
+  // Motion frames start after the first paint and never on data-saver connections.
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    const id = window.setTimeout(() => setIdle(true), 1800);
+    return () => window.clearTimeout(id);
+  }, []);
+  const animate = idle && !reduced;
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const on = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  // Load a light setup only when it is first needed, then keep it for instant switching.
+  const [seen, setSeen] = useState<Scene[]>(() => [scene]);
+  if (!seen.includes(scene)) setSeen([...seen, scene]);
+
+  // Opening reveal: plays once per session, never on reduced motion or data saver.
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const skip =
+      window.matchMedia(REDUCED).matches ||
+      conn?.saveData ||
+      !window.matchMedia(DESKTOP).matches ||
+      sessionStorage.getItem("w-intro") === "1";
+    if (!skip) sessionStorage.setItem("w-intro", "1");
+    let t2 = 0;
+    const raf = requestAnimationFrame(() => {
+      if (skip) {
+        setIntro("done");
+        return;
+      }
+      requestAnimationFrame(() => {
+        setIntro("play");
+        t2 = window.setTimeout(() => setIntro("done"), INTRO_MS);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t2);
+    };
+  }, []);
+  const skipIntro = useCallback(() => setIntro("done"), []);
+
+  // Pointer parallax: desktop mouse only, quantised so the camera is not re-targeted on every pixel.
+  useEffect(() => {
+    if (!isDesktop || reduced || intro !== "done") return;
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const x = Math.round(((e.clientX / window.innerWidth) * 2 - 1) * 4) / 4;
+        const y = Math.round(((e.clientY / window.innerHeight) * 2 - 1) * 4) / 4;
+        setPar((p) => (p.x === x && p.y === y ? p : { x, y }));
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, [isDesktop, reduced, intro]);
 
   const go = useCallback((id: DistrictId) => {
     setActive(id);
@@ -81,7 +218,19 @@ export default function WorldPortfolio() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActive("home");
+      if (e.key === "Escape") {
+        setActive("home");
+        return;
+      }
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const el = e.target as HTMLElement | null;
+      if (el && el.closest("input, textarea, select, [role=tab], [role=tablist]")) return;
+      const ids: DistrictId[] = ["home", ...hotspots.map((h) => h.id)];
+      setActive((cur) => {
+        const i = ids.indexOf(cur);
+        const step = (e.key === "ArrowRight") !== (document.dir === "rtl") ? 1 : -1;
+        return ids[(i + step + ids.length) % ids.length];
+      });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -90,17 +239,20 @@ export default function WorldPortfolio() {
   const focus = hotspots.find((h) => h.id === active);
   const view = focus ?? HOME_VIEW;
   const moving = isDesktop && box;
+  const introView = intro !== "done";
+  const aim = introView && intro === "pre" ? INTRO_VIEW : view;
+  const zoom = introView && intro === "pre" ? INTRO_VIEW.zoom : focus ? focus.zoom : HOME_VIEW.zoom;
   const stageStyle = moving
     ? ({
-        transform: camera(box, view.x, view.y, focus ? focus.zoom : HOME_VIEW.zoom),
-        "--inv": 1 / (focus ? focus.zoom : HOME_VIEW.zoom),
+        transform: camera(box, aim.x, aim.y, zoom, intro === "done" && !focus ? par : undefined),
+        "--inv": 1 / zoom,
       } as React.CSSProperties)
     : undefined;
 
   const navIds = ["about", "skills", "work", "journey", "contact"] as const;
 
   return (
-    <div className="world">
+    <div className="world" data-intro={intro} data-focus={active !== "home"}>
       <header className="w-header">
         <button className="w-brand" onClick={() => go("home")} aria-label={t.world.overview}>
           {profile.handle}
@@ -135,28 +287,9 @@ export default function WorldPortfolio() {
       <main className="w-main">
         <div className="w-canvas" ref={canvasRef}>
           <div className="w-stage" style={stageStyle}>
-            <picture>
-              <source
-                type="image/avif"
-                srcSet="/world/island-640.avif 640w, /world/island-960.avif 960w, /world/island-1344.avif 1344w, /world/island-1920.avif 1920w, /world/island-2688.avif 2688w"
-                sizes="(min-width: 1024px) max(180vw, 252vh), 150vw"
-              />
-              <source
-                type="image/webp"
-                srcSet="/world/island-640.webp 640w, /world/island-960.webp 960w, /world/island-1344.webp 1344w, /world/island-1920.webp 1920w, /world/island-2688.webp 2688w"
-                sizes="(min-width: 1024px) max(180vw, 252vh), 150vw"
-              />
-              {/* Responsive AVIF/WebP prepared by tools/optimize_hero.py. */}
-              <img
-                src="/world/island-1344.webp"
-                alt={t.world.map}
-                width={1344}
-                height={768}
-                fetchPriority="high"
-                decoding="async"
-                draggable={false}
-              />
-            </picture>
+            {[...seen].map((sc) => (
+              <SceneLayer key={sc} scene={sc} on={sc === scene} alt={t.world.map} first={sc === seen[0]} animate={animate && !hidden && sc === scene} />
+            ))}
 
             <WorldLife time={time} sky={sky} />
 
@@ -183,7 +316,13 @@ export default function WorldPortfolio() {
 
           <EnvPanel time={time} autoOn={timePick === "auto"} sky={sky} setTime={setTimePick} setSky={setSky} />
 
-          {active === "home" && <p className="w-hint">{t.world.explore}</p>}
+          {active === "home" && intro === "done" && <p className="w-hint">{t.world.explore}</p>}
+          {intro !== "done" && (
+            <div className="w-intro" aria-hidden={intro !== "play"}>
+              <p>{t.world.intro}</p>
+              <button onClick={skipIntro}>{t.world.skip}</button>
+            </div>
+          )}
         </div>
 
         <div className="w-sections" ref={panelRef} data-view={active === "home" ? "home" : "focus"}>
