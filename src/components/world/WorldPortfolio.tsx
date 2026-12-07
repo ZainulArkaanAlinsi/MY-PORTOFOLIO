@@ -292,12 +292,15 @@ export default function WorldPortfolio() {
                 className="w-hot"
                 style={{ left: `${h.x}%`, top: `${h.y}%` }}
                 aria-pressed={active === h.id}
-                aria-label={t.nav[h.id]}
+                aria-label={`${t.nav[h.id]}: ${t.world.cs.tips[h.id]}`}
                 onClick={() => go(h.id)}
               >
                 <span className="w-hot__pill">
                   <span className="w-hot__dot" />
                   <span className="w-hot__label">{t.nav[h.id]}</span>
+                </span>
+                <span className="w-hot__tip" aria-hidden>
+                  {t.world.cs.tips[h.id]}
                 </span>
               </button>
             ))}

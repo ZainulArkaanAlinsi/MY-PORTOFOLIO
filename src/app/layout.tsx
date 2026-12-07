@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SITE_URL } from "@/lib/site";
 import { Space_Grotesk, Sora, DM_Sans, Lora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { AppProviders } from "@/i18n/provider";
@@ -34,9 +35,20 @@ const dmSans = DM_Sans({
   weight: ["400", "500", "700"],
 });
 
+const DESCRIPTION =
+  "Zainul Arkaan Al Insi's professional portfolio. React, Next.js, Laravel, and Flutter developer based in Bekasi, Indonesia.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Zainul Arkaan | Full-Stack Web & Mobile Developer",
-  description: "Zainul Arkaan Al Insi's professional portfolio. React, Next.js, Laravel, and Flutter developer based in Bekasi, Indonesia.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Zainul Arkaan",
+    title: "Zainul Arkaan | Full-Stack Web & Mobile Developer",
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 // Tints the mobile browser chrome to match the page surface (warm cream /

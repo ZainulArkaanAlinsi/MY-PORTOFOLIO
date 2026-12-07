@@ -139,9 +139,19 @@ export function SkillsPanel() {
                 {t.skills.categories[i] ?? g.label}
               </h3>
               <ul>
-                {g.items.map((s) => (
-                  <li key={s.name}>{s.name}</li>
-                ))}
+                {g.items.map((s) => {
+                  const used = usedIn(s.name);
+                  return (
+                    <li key={s.name}>
+                      <span>{s.name}</span>
+                      {used.length > 0 && (
+                        <small title={`${t.world.cs.usedIn}: ${used.map((p) => p.name).join(", ")}`}>
+                          {used.length} {used.length === 1 ? t.world.cs.project : t.world.cs.projects}
+                        </small>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           );
@@ -161,31 +171,47 @@ export function SkillsPanel() {
   );
 }
 
-export function WorkPanel() {
-  const t = useT();
-  const [open, setOpen] = useState<number | null>(null);
+/** Projects whose stack lists this technology: the proof behind a skill. */
+function usedIn(skill: string) {
+  const k = skill.toLowerCase().replace(/s$/, "");
+  return featuredProjects.filter((p) => p.stack.some((s) => s.toLowerCase().replace(/s$/, "") === k));
+}
 
-  if (open !== null) {
-    const p = featuredProjects[open];
-    return (
-      <>
-        <button className="w-back" onClick={() => setOpen(null)}>
-          ← {t.world.back}
-        </button>
-        {p.image && (
-          // Pre-sized WebP covers in /public/covers; no optimiser needed.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="w-cover" src={p.image} alt="" width={1000} height={500} loading="lazy" decoding="async" />
-        )}
-        <p className="w-kicker">
-          {t.work.categories[open] ?? p.category} · {p.year}
-        </p>
-        <h2 className="w-h">{p.name}</h2>
-        <p className="w-p">{t.work.summaries[open] ?? p.summary}</p>
-        <p className="w-impact">
-          <strong>{t.work.impact}</strong>
-          {t.work.impacts[open] ?? p.impact}
-        </p>
+function CaseStudy({ i, go }: { i: number; go: (i: number | null) => void }) {
+  const t = useT();
+  const p = featuredProjects[i];
+  const n = featuredProjects.length;
+  const next = (i + 1) % n;
+  return (
+    <article className="w-case" key={i}>
+      <button className="w-back" onClick={() => go(null)}>
+        ← {t.world.back}
+      </button>
+      {p.image && (
+        // Pre-sized WebP covers in /public/covers; no optimiser needed.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="w-cover" src={p.image} alt={p.name} width={1000} height={500} decoding="async" />
+      )}
+      <p className="w-kicker">
+        {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")} · {p.year}
+      </p>
+      <h2 className="w-h">{p.name}</h2>
+      <dl className="w-case__meta">
+        <div>
+          <dt>{t.world.cs.role}</dt>
+          <dd>{t.work.categories[i] ?? p.category}</dd>
+        </div>
+      </dl>
+      <section className="w-case__sec">
+        <h3 className="w-sub">{t.world.cs.overview}</h3>
+        <p className="w-p">{t.work.summaries[i] ?? p.summary}</p>
+      </section>
+      <section className="w-case__sec w-case__sec--out">
+        <h3 className="w-sub">{t.world.cs.outcome}</h3>
+        <p className="w-p">{t.work.impacts[i] ?? p.impact}</p>
+      </section>
+      <section className="w-case__sec">
+        <h3 className="w-sub">{t.world.cs.built}</h3>
         <div className="w-row">
           {p.stack.map((s) => (
             <span className="w-chip" key={s}>
@@ -193,48 +219,101 @@ export function WorkPanel() {
             </span>
           ))}
         </div>
-        <div className="w-actions">
-          <a className="w-btn" href={p.github} target="_blank" rel="noopener noreferrer">
-            {t.world.repo} <ArrowUpRight size={16} aria-hidden />
+      </section>
+      <div className="w-actions">
+        <a className="w-btn" href={p.github} target="_blank" rel="noopener noreferrer">
+          <SiGithub size={16} /> {t.world.repo} <ArrowUpRight size={16} aria-hidden />
+        </a>
+        {p.demo && (
+          <a className="w-btn w-btn--ghost" href={p.demo} target="_blank" rel="noopener noreferrer">
+            {t.work.liveDemo} <ArrowUpRight size={16} aria-hidden />
           </a>
-          {p.demo && (
-            <a className="w-btn w-btn--ghost" href={p.demo} target="_blank" rel="noopener noreferrer">
-              {t.work.liveDemo}
-            </a>
-          )}
-        </div>
-      </>
+        )}
+      </div>
+      <nav className="w-case__nav" aria-label={t.work.kicker}>
+        <button onClick={() => go((i - 1 + n) % n)}>
+          <small>{t.world.cs.prev}</small>
+          {featuredProjects[(i - 1 + n) % n].name}
+        </button>
+        <button onClick={() => go(next)}>
+          <small>{t.world.cs.next}</small>
+          {featuredProjects[next].name}
+        </button>
+      </nav>
+    </article>
+  );
+}
+
+export function WorkPanel() {
+  const t = useT();
+  const [open, setOpen] = useState<number | null>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const show = (i: number | null) => {
+    setOpen(i);
+    // The panel scrolls; start each case study at its cover.
+    top.current?.closest(".w-sections")?.scrollTo({ top: 0 });
+  };
+
+  if (open !== null) {
+    return (
+      <div ref={top}>
+        <CaseStudy i={open} go={show} />
+      </div>
     );
   }
 
+  const [lead, ...rest] = featuredProjects;
   return (
-    <>
+    <div ref={top}>
       <Head icon={Layers} kicker={t.work.kicker}>
         {t.work.headingPre} {t.work.headingEm}
       </Head>
-      <ul className="w-list">
-        {featuredProjects.map((p, i) => (
-          <li key={p.name} style={{ "--i": i } as React.CSSProperties}>
-            <button className="w-proj" onClick={() => setOpen(i)}>
-              {p.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.image} alt="" width={120} height={60} loading="lazy" decoding="async" />
-              ) : (
-                <span className="w-proj__ph" aria-hidden>
-                  <Layers size={20} />
-                </span>
-              )}
-              <span className="w-proj__txt">
+      <button className="w-feat" onClick={() => show(0)}>
+        {lead.image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={lead.image} alt="" width={1000} height={500} decoding="async" />
+        )}
+        <span className="w-feat__body">
+          <span className="w-feat__tag">{t.world.cs.featured}</span>
+          <strong>{lead.name}</strong>
+          <span className="w-feat__cat">
+            {t.work.categories[0] ?? lead.category} · {lead.year}
+          </span>
+          <span className="w-feat__stack">{lead.stack.join(" · ")}</span>
+        </span>
+        <ArrowUpRight className="w-feat__go" size={18} aria-hidden />
+      </button>
+
+      <h3 className="w-sub">{t.world.cs.more}</h3>
+      <ul className="w-grid">
+        {rest.map((p, k) => {
+          const i = k + 1;
+          return (
+            <li key={p.name} style={{ "--i": k } as React.CSSProperties}>
+              <button className="w-card" onClick={() => show(i)}>
+                {p.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.image} alt="" width={400} height={200} loading="lazy" decoding="async" />
+                ) : (
+                  <span className="w-card__ph" aria-hidden>
+                    <Layers size={20} />
+                  </span>
+                )}
                 <strong>{p.name}</strong>
-                <span>{t.work.categories[i] ?? p.category}</span>
-              </span>
-              <em>{p.year}</em>
-              <ArrowUpRight className="w-proj__go" size={16} aria-hidden />
-            </button>
-          </li>
-        ))}
+                <span>
+                  {t.work.categories[i] ?? p.category} · {p.year}
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
-    </>
+      <a className="w-archive" href={`${profile.social.github}?tab=repositories`} target="_blank" rel="noopener noreferrer">
+        <SiGithub size={18} />
+        {t.world.cs.archive}
+        <ArrowUpRight size={14} aria-hidden />
+      </a>
+    </div>
   );
 }
 
@@ -310,33 +389,43 @@ export function JourneyPanel() {
       )}
 
       {tab === "cert" && (
-        <div className="w-certs">
-          {certifications.map((c, i) => {
-            const body = (
-              <>
-                <span className="w-cert__ico" aria-hidden>
-                  <Award size={18} />
-                </span>
-                <span className="w-cert__txt">
-                  <strong>{c.title}</strong>
-                  <span>
-                    {c.issuer} · {c.year}
+        <>
+          <ul className="w-gallery" aria-label={t.world.cs.gallery}>
+            {certifications.map((c, i) =>
+              c.image ? (
+                <li key={c.title}>
+                  <a href={c.link} target="_blank" rel="noopener noreferrer" aria-label={`${c.title}, ${t.world.cs.open}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={c.image} alt="" width={320} height={226} loading="lazy" decoding="async" />
+                    <strong>{c.title}</strong>
+                    <span>
+                      {c.issuer} · {c.year}
+                    </span>
+                    <em>{t.journey.grades[i] ?? c.grade}</em>
+                  </a>
+                </li>
+              ) : null,
+            )}
+          </ul>
+          <div className="w-certs">
+            {certifications.map((c, i) =>
+              c.image ? null : (
+                <a className="w-cert" key={c.title} href={c.link} target="_blank" rel="noopener noreferrer">
+                  <span className="w-cert__ico" aria-hidden>
+                    <Award size={18} />
                   </span>
-                </span>
-                <em>{t.journey.grades[i] ?? c.grade}</em>
-              </>
-            );
-            return c.link ? (
-              <a className="w-cert" key={c.title} href={c.link} target="_blank" rel="noopener noreferrer">
-                {body}
-              </a>
-            ) : (
-              <div className="w-cert" key={c.title}>
-                {body}
-              </div>
-            );
-          })}
-        </div>
+                  <span className="w-cert__txt">
+                    <strong>{c.title}</strong>
+                    <span>
+                      {c.issuer} · {c.year}
+                    </span>
+                  </span>
+                  <em>{t.journey.grades[i] ?? c.grade}</em>
+                </a>
+              ),
+            )}
+          </div>
+        </>
       )}
     </>
   );

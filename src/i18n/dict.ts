@@ -55,6 +55,7 @@ export interface AppDict {
     overview: string; close: string; back: string; explore: string; map: string; intro: string; skip: string; keys: string;
     experience: string; contactLead: string; repo: string; tools: string;
     a11y: { language: string; theme: string };
+    cs: { overview: string; outcome: string; built: string; role: string; prev: string; next: string; featured: string; more: string; archive: string; usedIn: string; project: string; projects: string; gallery: string; open: string; tips: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string> };
     school: { tab: string; grade: string; semester: string; report: string; total: string; inSemester: string; kinds: Record<'projects' | 'books' | 'teaching' | 'certificates' | 'competitions', string> };
     guide: { next: string; lines: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string[]> };
     music: { title: string; placeholder: string; play: string; invalid: string; hint: string; cta: string; nudge: string; steps: string[]; playing: string; change: string };
@@ -209,6 +210,7 @@ const en: AppDict = {
   preloader: 'Loading experience',
   availability: 'Available for internships & freelance',
   world: {
+    cs: { overview: 'Overview', outcome: 'Outcome', built: 'Built with', role: 'Role', prev: 'Previous', next: 'Next project', featured: 'Featured project', more: 'More projects', archive: 'All repositories on GitHub', usedIn: 'Used in', project: 'project', projects: 'projects', gallery: 'Credentials', open: 'View credential', tips: { about: 'Who I am and how I work', skills: 'Tech stack, grouped by area', work: 'Projects with code and outcomes', journey: 'Internship, school and certificates', contact: 'Email, GitHub, LinkedIn and CV' } },
     overview: 'Overview', close: 'Close', back: 'All projects', explore: 'Tap a building to explore', map: 'Portfolio map', intro: 'A world built by code', skip: 'Skip', keys: '← → to move, Esc to go back',
     experience: 'Experience', contactLead: 'Find me here', repo: 'Source on GitHub', tools: 'Tools',
     a11y: { language: 'Language', theme: 'Toggle dark mode' },
@@ -372,6 +374,7 @@ const id: AppDict = {
   preloader: 'Memuat pengalaman',
   availability: 'Terbuka untuk magang & freelance',
   world: {
+    cs: { overview: 'Ringkasan', outcome: 'Hasil', built: 'Dibangun dengan', role: 'Peran', prev: 'Sebelumnya', next: 'Proyek berikutnya', featured: 'Proyek unggulan', more: 'Proyek lain', archive: 'Semua repositori di GitHub', usedIn: 'Dipakai di', project: 'proyek', projects: 'proyek', gallery: 'Kredensial', open: 'Lihat kredensial', tips: { about: 'Siapa saya dan cara saya bekerja', skills: 'Teknologi, dikelompokkan per bidang', work: 'Proyek lengkap dengan kode dan hasilnya', journey: 'Magang, sekolah, dan sertifikat', contact: 'Email, GitHub, LinkedIn, dan CV' } },
     overview: 'Ringkasan', close: 'Tutup', back: 'Semua proyek', explore: 'Ketuk bangunan untuk menjelajah', map: 'Peta portofolio', intro: 'Dunia yang dibangun dengan kode', skip: 'Lewati', keys: '← → untuk pindah, Esc untuk kembali',
     experience: 'Pengalaman', contactLead: 'Temukan saya di sini', repo: 'Kode di GitHub', tools: 'Alat',
     a11y: { language: 'Bahasa', theme: 'Ganti mode gelap' },
@@ -535,6 +538,7 @@ const ar: AppDict = {
   preloader: 'جارٍ التحميل',
   availability: 'متاح للتدريب والعمل الحر',
   world: {
+    cs: { overview: 'نظرة عامة', outcome: 'النتيجة', built: 'التقنيات المستخدمة', role: 'الدور', prev: 'السابق', next: 'المشروع التالي', featured: 'مشروع مميز', more: 'مشاريع أخرى', archive: 'كل المستودعات على GitHub', usedIn: 'مستخدم في', project: 'مشروع', projects: 'مشاريع', gallery: 'الشهادات', open: 'عرض الشهادة', tips: { about: 'من أنا وكيف أعمل', skills: 'التقنيات حسب المجال', work: 'مشاريع مع الكود والنتائج', journey: 'التدريب والمدرسة والشهادات', contact: 'البريد وGitHub وLinkedIn والسيرة الذاتية' } },
     overview: 'نظرة عامة', close: 'إغلاق', back: 'كل المشاريع', explore: 'اضغط على مبنى للاستكشاف', map: 'خريطة الأعمال', intro: 'عالم بُني بالكود', skip: 'تخطي', keys: '← → للتنقل، Esc للعودة',
     experience: 'الخبرة', contactLead: 'تجدني هنا', repo: 'الكود على GitHub', tools: 'الأدوات',
     a11y: { language: 'اللغة', theme: 'تبديل الوضع الداكن' },
