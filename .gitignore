@@ -49,3 +49,7 @@ next-env.d.ts
 # local tooling artifacts
 settings.local.json
 .deepcode/
+
+# python tooling
+tools/.venv/
+__pycache__/

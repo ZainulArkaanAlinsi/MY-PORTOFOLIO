@@ -4,6 +4,12 @@
 > revisi, dan perbarui dokumen ini setiap kali ada keputusan baru.
 > Terakhir diperbarui: 6 Oktober 2026.
 
+> **Redesain 7 Desember 2026.** Halaman `/` diganti menjadi pulau miniatur satu frame
+> ("ZAINUL.DEV — A World Built by Code"). Detail di `docs/PORTFOLIO-DESIGN-SPEC.md`.
+> **[Keputusan]** Brief baru **menggantikan** bagian 4 (struktur halaman) dan bagian 6 (arah visual,
+> palet, hero komputer retro, gerak). Tabel dan palet lama di dua bagian itu sudah tidak berlaku;
+> sisanya (konten jujur, sumber data, tiga bahasa, performa, deploy) tetap.
+
 Label yang dipakai:
 - **[Keputusan]** sudah disepakati, jangan diubah tanpa permintaan baru.
 - **[Asumsi]** belum dikonfirmasi pemilik, perlu dicek.
@@ -222,5 +228,6 @@ Sebutkan tiga hal:
 | 5 Okt 2026 | Link Website dihapus dari menu. |
 | 5 Okt 2026 | CV, pendidikan, dan pengalaman disesuaikan dengan CV terbaru. |
 | 6 Okt 2026 | PRD ini dibuat. |
+| 7 Des 2026 | Redesain: pulau miniatur satu frame di desktop, layout vertikal terpisah di mobile. Menggantikan bagian 4 dan 6. Hero = render AI orisinal (Magnific) yang dioptimasi lewat Python. |
 | 6 Okt 2026 | Webhook GitHub memverifikasi HMAC-SHA256 dan tertutup jika secret tidak ada. |
 | 6 Okt 2026 | Route demo dan komponen lamanya dihapus (`PortfolioClient`, `components/ui/`, `components/gitstats/`, `data/profile.json`, `getGithubUserStats`). |

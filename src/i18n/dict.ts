@@ -51,6 +51,10 @@ export interface AppDict {
   proficiency: string[];
   preloader: string;
   availability: string;
+  world: {
+    overview: string; close: string; back: string; explore: string; map: string;
+    experience: string; contactLead: string; repo: string; tools: string;
+  };
 }
 
 const en: AppDict = {
@@ -194,6 +198,10 @@ const en: AppDict = {
   proficiency: ['Native', 'Fluent', 'Intermediate'],
   preloader: 'Loading experience',
   availability: 'Available for internships & freelance',
+  world: {
+    overview: 'Overview', close: 'Close', back: 'All projects', explore: 'Tap a building to explore', map: 'Portfolio map',
+    experience: 'Experience', contactLead: 'Find me here', repo: 'Source on GitHub', tools: 'Tools',
+  },
 };
 
 const id: AppDict = {
@@ -337,6 +345,10 @@ const id: AppDict = {
   proficiency: ['Asli', 'Lancar', 'Menengah'],
   preloader: 'Memuat pengalaman',
   availability: 'Terbuka untuk magang & freelance',
+  world: {
+    overview: 'Ringkasan', close: 'Tutup', back: 'Semua proyek', explore: 'Ketuk bangunan untuk menjelajah', map: 'Peta portofolio',
+    experience: 'Pengalaman', contactLead: 'Temukan saya di sini', repo: 'Kode di GitHub', tools: 'Alat',
+  },
 };
 
 const ar: AppDict = {
@@ -480,6 +492,10 @@ const ar: AppDict = {
   proficiency: ['لغة أم', 'بطلاقة', 'متوسّط'],
   preloader: 'جارٍ التحميل',
   availability: 'متاح للتدريب والعمل الحر',
+  world: {
+    overview: 'نظرة عامة', close: 'إغلاق', back: 'كل المشاريع', explore: 'اضغط على مبنى للاستكشاف', map: 'خريطة الأعمال',
+    experience: 'الخبرة', contactLead: 'تجدني هنا', repo: 'الكود على GitHub', tools: 'الأدوات',
+  },
 };
 
 export const DICT: Record<Lang, AppDict> = { id, en, ar };
