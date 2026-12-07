@@ -1434,3 +1434,30 @@ a.w-cert:hover {
   .w-music[data-open="true"] { position: fixed; z-index: 40; bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .w-music__panel { animation: none; } }
+
+/* ---------- overview: a slim name bar so the scenery stays in full view ---------- */
+@media (min-width: 1024px) {
+  .w-sections[data-view="home"] {
+    top: auto;
+    bottom: 20px;
+    left: 20px;
+    width: max-content;
+    max-width: calc(100% - 200px);
+    max-height: none;
+    overflow: visible;
+    border-radius: 999px;
+  }
+  [dir="rtl"] .w-sections[data-view="home"] { left: auto; right: 20px; }
+  .w-sections[data-view="home"] .w-section[data-active="true"] {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 10px 12px;
+  }
+  .w-sections[data-view="home"] :is(.w-p, .w-facts, .w-status, .w-hero .w-kicker) { display: none; }
+  .w-sections[data-view="home"] .w-hero { display: flex; align-items: center; gap: 12px; margin: 0; }
+  .w-sections[data-view="home"] .w-avatar { width: 52px; height: 52px; border-radius: 999px; }
+  .w-sections[data-view="home"] .w-h--xl { margin: 0; font-size: 19px; white-space: nowrap; }
+  .w-sections[data-view="home"] .w-lead { margin: 0; font-size: 12.5px; white-space: nowrap; color: var(--w-muted); }
+  .w-sections[data-view="home"] .w-actions { margin: 0; flex-wrap: nowrap; white-space: nowrap; }
+}
