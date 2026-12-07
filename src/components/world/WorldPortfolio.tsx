@@ -48,7 +48,7 @@ function camera(box: Box, fx: number, fy: number, zoom: number, par = { x: 0, y:
 }
 
 const SIZES = "(min-width: 1024px) max(100vw, 178vh), 150vw";
-const WIDTHS = [640, 960, 1344];
+const WIDTHS = [640, 960, 1344, 1920, 2688];
 const srcSet = (scene: Scene, ext: string) => WIDTHS.map((w) => `/world/scene-${scene}-${w}.${ext} ${w}w`).join(", ");
 
 /** One light setup (still image). Movement is added on top by SeaMotion. */

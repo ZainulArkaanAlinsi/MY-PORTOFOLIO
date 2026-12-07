@@ -4,7 +4,8 @@ Usage (from the project root):
     tools/.venv/Scripts/python.exe tools/optimize_world.py <dir-with-w_<scene>.jpg>
 
 The scenes are photoreal versions (image-to-image) of the Blender renders from
-tools/world3d/build.py, so all eight share one camera and composition.
+tools/world3d/build.py, so all eight share one camera and composition. Feed it
+the Real-ESRGAN x4 upscales (5376x3072) so the large widths stay sharp.
 
 Writes public/world/scene-<scene>-<width>.{avif,webp} and public/world/mask.png
 (red = water that ripples, green = foliage that sways) used by SeaMotion.tsx.
@@ -16,7 +17,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 SCENES = ("morning", "day", "golden", "blue", "night", "cloudy", "rain", "after")
-WIDTHS = (640, 960, 1344)
+WIDTHS = (640, 960, 1344, 1920, 2688)
 OUT = Path(__file__).resolve().parent.parent / "public" / "world"
 
 # Polygons traced on the 1344x768 day image.
@@ -73,7 +74,8 @@ def main() -> int:
         img = Image.open(src).convert("RGB")
         for width in WIDTHS:
             r = img.resize((width, round(width * 9 / 16)), Image.LANCZOS)
-            r = r.filter(ImageFilter.UnsharpMask(radius=0.8, percent=45, threshold=2))
+            if width <= 1344:  # small sizes lose crispness in the downscale
+                r = r.filter(ImageFilter.UnsharpMask(radius=0.8, percent=45, threshold=2))
             for ext, opts in (("avif", {"quality": 66, "speed": 4}), ("webp", {"quality": 84, "method": 6})):
                 dest = OUT / f"scene-{scene}-{width}.{ext}"
                 r.save(dest, **opts)
@@ -82,7 +84,7 @@ def main() -> int:
     # Close-ups shown after the camera enters a building: i_<id>.png
     for src in sorted(src_dir.glob("i_*.png")):
         img = Image.open(src).convert("RGB")
-        for width in (960, 1344):
+        for width in (960, 1344, 1920, 2688):
             r = img.resize((width, round(width * 9 / 16)), Image.LANCZOS)
             for ext, opts in (("avif", {"quality": 66, "speed": 4}), ("webp", {"quality": 84, "method": 6})):
                 dest = OUT / f"inside-{src.stem[2:]}-{width}.{ext}"

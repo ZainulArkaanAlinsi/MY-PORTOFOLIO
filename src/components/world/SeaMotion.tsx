@@ -6,8 +6,8 @@ import type { Scene } from "./Life";
 // Ripples the sea and sways the palm crowns of the current still image.
 // One fullscreen quad at 30 fps; everything outside the mask stays transparent,
 // so buildings are never resampled.
-const W = 1344;
-const H = 756;
+const W = 1920;
+const H = 1080;
 
 const VERT = `attribute vec2 p; varying vec2 uv;
 void main(){ uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -93,7 +93,7 @@ export function SeaMotion({ scene, running }: { scene: Scene; running: boolean }
       gl.uniform1i(gl.getUniformLocation(program, name), unit);
     };
 
-    Promise.all([load(`/world/scene-${scene}-1344.webp`), load("/world/mask.png")])
+    Promise.all([load(`/world/scene-${scene}-1920.webp`), load("/world/mask.png")])
       .then(([image, mask]) => {
         if (dead) return;
         texture(0, "img", image);
