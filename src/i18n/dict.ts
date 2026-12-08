@@ -57,7 +57,8 @@ export interface AppDict {
     a11y: { language: string; theme: string };
     cs: { overview: string; outcome: string; built: string; role: string; prev: string; next: string; featured: string; more: string; archive: string; problem: string; features: string; apk: string; cases: ({ problem?: string; features: string[]; apk?: string } | null)[]; usedIn: string; project: string; projects: string; gallery: string; open: string; tips: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string> };
     school: { tab: string; grade: string; semester: string; report: string; total: string; inSemester: string; kinds: Record<'projects' | 'books' | 'teaching' | 'certificates' | 'competitions', string> };
-    guide: { next: string; lines: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string[]> };
+    party: string;
+    guide: { next: string; facts: string[]; lines: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string[]> };
     music: { title: string; placeholder: string; play: string; invalid: string; hint: string; cta: string; nudge: string; steps: string[]; playing: string; change: string };
     env: {
       title: string; time: string; weather: string; auto: string;
@@ -215,7 +216,7 @@ const en: AppDict = {
     experience: 'Experience', contactLead: 'Find me here', repo: 'Source on GitHub', tools: 'Tools',
     a11y: { language: 'Language', theme: 'Toggle dark mode' },
     school: { tab: 'School', grade: 'Grade', semester: 'Semester', report: 'Student report', total: 'Across four semesters', inSemester: 'This semester', kinds: { projects: 'Projects', books: 'Books', teaching: 'Teaching', certificates: 'Certificates', competitions: 'Competitions' } },
-    guide: { next: 'Next message', lines: {
+    party: 'You found the secret! Enjoy the fireworks 🎆', guide: { next: 'Next message', facts: ['Fun fact: I speak Indonesian, Arabic and English.', 'I study Software and Game Development at SMK IDN Bogor.', 'Right now I intern at PT Sidik, building CertiCal.', "I've taught HTML, CSS and JavaScript to junior-high students.", 'Psst… type my name (z-a-i-n-u-l) or tap the tower three times.'], lines: {
       about: ['Hi! I am Zainul. Welcome to my island.', 'I study software and game development, and I like shipping real things.', 'Tap me and I will tell you more.'],
       skills: ['This is my workbench.', 'Flutter for mobile, Next.js and Laravel for web.', 'I also care about testing and clean APIs.'],
       work: ['These are things I built.', 'Open a card to see the story behind it.', 'SIDIK Calibration is the one I am proudest of now.'],
@@ -379,7 +380,7 @@ const id: AppDict = {
     experience: 'Pengalaman', contactLead: 'Temukan saya di sini', repo: 'Kode di GitHub', tools: 'Alat',
     a11y: { language: 'Bahasa', theme: 'Ganti mode gelap' },
     school: { tab: 'Sekolah', grade: 'Kelas', semester: 'Semester', report: 'Rapor siswa', total: 'Selama empat semester', inSemester: 'Semester ini', kinds: { projects: 'Proyek', books: 'Buku', teaching: 'Mengajar', certificates: 'Sertifikat', competitions: 'Lomba' } },
-    guide: { next: 'Pesan berikutnya', lines: {
+    party: 'Kamu nemu rahasianya! Selamat menikmati kembang api 🎆', guide: { next: 'Pesan berikutnya', facts: ['Fakta seru: aku bisa bahasa Indonesia, Arab, dan Inggris.', 'Aku sekolah di SMK IDN Bogor, jurusan PPLG.', 'Sekarang aku magang di PT Sidik, bikin CertiCal.', 'Aku pernah ngajar HTML, CSS, dan JavaScript ke anak SMP.', 'Psst… ketik namaku (z-a-i-n-u-l) atau ketuk menaranya tiga kali.'], lines: {
       about: ['Halo! Aku Zainul. Selamat datang di pulauku.', 'Aku belajar pengembangan software dan game, dan suka bikin karya yang benar-benar dipakai.', 'Ketuk aku, nanti kuceritakan lagi.'],
       skills: ['Ini meja kerjaku.', 'Flutter untuk mobile, Next.js dan Laravel untuk web.', 'Aku juga peduli soal testing dan API yang rapi.'],
       work: ['Ini karya yang sudah kubuat.', 'Buka kartunya untuk lihat ceritanya.', 'SIDIK Calibration yang paling kubanggakan sekarang.'],
@@ -543,7 +544,7 @@ const ar: AppDict = {
     experience: 'الخبرة', contactLead: 'تجدني هنا', repo: 'الكود على GitHub', tools: 'الأدوات',
     a11y: { language: 'اللغة', theme: 'تبديل الوضع الداكن' },
     school: { tab: 'المدرسة', grade: 'الصف', semester: 'الفصل', report: 'سجل الطالب', total: 'خلال أربعة فصول', inSemester: 'هذا الفصل', kinds: { projects: 'مشاريع', books: 'كتب', teaching: 'تدريس', certificates: 'شهادات', competitions: 'مسابقات' } },
-    guide: { next: 'الرسالة التالية', lines: {
+    party: 'وجدت السر! استمتع بالألعاب النارية 🎆', guide: { next: 'الرسالة التالية', facts: ['معلومة طريفة: أتحدث الإندونيسية والعربية والإنجليزية.', 'أدرس تطوير البرمجيات والألعاب في SMK IDN Bogor.', 'أتدرب حاليًا في PT Sidik وأبني CertiCal.', 'درّست HTML وCSS وJavaScript لطلاب المرحلة المتوسطة.', 'همسة… اكتب اسمي (z-a-i-n-u-l) أو انقر على البرج ثلاث مرات.'], lines: {
       about: ['مرحباً! أنا زين. أهلاً بك في جزيرتي.', 'أدرس تطوير البرمجيات والألعاب، وأحب بناء أشياء حقيقية.', 'اضغط عليّ لأخبرك المزيد.'],
       skills: ['هذا مكتب عملي.', 'Flutter للجوال و Next.js و Laravel للويب.', 'وأهتم بالاختبار وواجهات API النظيفة.'],
       work: ['هذه أشياء بنيتها.', 'افتح بطاقة لترى قصتها.', 'أكثر ما أفتخر به الآن SIDIK Calibration.'],

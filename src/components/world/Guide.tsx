@@ -13,7 +13,9 @@ const SPOTS = [58, 72, 84, 66]; // percent from the left edge of the scene
 export function Guide({ section, still }: { section: Exclude<DistrictId, "home">; still: boolean }) {
   const { t, lang } = useApp();
   const g = t.world.guide;
-  const lines = g.lines[section];
+  // section lines first; clicking on keeps going into a few facts about me
+  const lines = [...g.lines[section], ...g.facts];
+  const base = g.lines[section].length;
   const [step, setStep] = useState({ section, line: 0, spot: 0, prev: 0, walking: false, hop: 0 });
   const [gone, setGone] = useState(false);
   // a new place restarts the conversation
@@ -24,14 +26,14 @@ export function Guide({ section, still }: { section: Exclude<DistrictId, "home">
     let stop = 0;
     const stroll = window.setInterval(() => {
       if (document.hidden) return;
-      setStep((s) => ({ ...s, prev: s.spot, spot: (s.spot + 1) % SPOTS.length, line: (s.line + 1) % 3, walking: true }));
+      setStep((s) => ({ ...s, prev: s.spot, spot: (s.spot + 1) % SPOTS.length, line: (s.line + 1) % base, walking: true }));
       stop = window.setTimeout(() => setStep((s) => ({ ...s, walking: false })), 2600);
     }, 8000);
     return () => {
       window.clearInterval(stroll);
       window.clearTimeout(stop);
     };
-  }, [still, gone]);
+  }, [still, gone, base]);
 
   // which way the stroll goes on screen (mirrored for Arabic)
   const dir = ((SPOTS[step.spot] >= SPOTS[step.prev]) !== (lang === "ar") ? 1 : -1) as 1 | -1;

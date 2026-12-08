@@ -11,11 +11,19 @@ import type { Scene } from "./Life";
 type Drop = { x: number; y: number; z: number; len: number };
 type Mote = { x: number; y: number; r: number; p: number; s: number };
 type Splash = { x: number; y: number; age: number };
+type Spark = { x: number; y: number; vx: number; vy: number; age: number; life: number; hue: number };
+type Rocket = { x: number; y: number; vy: number; top: number; hue: number; at: number };
+type Gull = { x: number; y: number; s: number; v: number; p: number };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-export function Atmosphere({ scene, running }: { scene: Scene; running: boolean }) {
+export function Atmosphere({ scene, running, party = 0 }: { scene: Scene; running: boolean; party?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // Easter egg: each new value launches a short fireworks show.
+  const partyRef = useRef(party);
+  useEffect(() => {
+    partyRef.current = party;
+  }, [party]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -65,6 +73,16 @@ export function Atmosphere({ scene, running }: { scene: Scene; running: boolean 
     const fog = misty
       ? Array.from({ length: 5 }, (_, n) => ({ x: Math.random(), y: rand(0.35, 0.8), r: rand(0.35, 0.6), s: rand(0.004, 0.009) * (n % 2 ? 1 : -1) }))
       : [];
+    // seagulls crossing the sky in fair weather
+    const gulls: Gull[] =
+      !rain && !night
+        ? Array.from({ length: 4 }, () => ({ x: rand(-0.2, 1), y: rand(0.06, 0.26), s: rand(4, 8), v: rand(0.012, 0.024), p: rand(0, 6.28) }))
+        : [];
+    let shoot: { x: number; y: number; age: number } | null = null;
+    let nextShoot = performance.now() + rand(3000, 9000);
+    const rockets: Rocket[] = [];
+    const sparks: Spark[] = [];
+    let partySeen = partyRef.current;
     let flash = 0;
     let nextFlash = performance.now() + rand(6000, 14000);
 
@@ -140,6 +158,101 @@ export function Atmosphere({ scene, running }: { scene: Scene; running: boolean 
         g.addColorStop(1, "rgba(255,232,140,0)");
         ctx.fillStyle = g;
         ctx.fillRect(x - f.r * 5, y - f.r * 5, f.r * 10, f.r * 10);
+      }
+
+      // a shooting star now and then
+      if (night) {
+        if (!shoot && now > nextShoot) shoot = { x: rand(0.15, 0.8), y: rand(0.02, 0.12), age: 0 };
+        if (shoot) {
+          shoot.age += dt;
+          const k = shoot.age / 0.9;
+          const x = (shoot.x + k * 0.22) * w;
+          const y = (shoot.y + k * 0.09) * h;
+          const g = ctx.createLinearGradient(x, y, x - w * 0.08, y - h * 0.033);
+          g.addColorStop(0, `rgba(255,252,240,${0.9 * (1 - k)})`);
+          g.addColorStop(1, "rgba(255,252,240,0)");
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - w * 0.08, y - h * 0.033);
+          ctx.stroke();
+          if (k >= 1) {
+            shoot = null;
+            nextShoot = now + rand(6000, 15000);
+          }
+        }
+      }
+
+      // gulls: two curved strokes that flap
+      ctx.lineCap = "round";
+      for (const b of gulls) {
+        b.x += b.v * dt;
+        if (b.x > 1.15) {
+          b.x = -0.15;
+          b.y = rand(0.06, 0.26);
+        }
+        const x = b.x * w;
+        const y = (b.y + Math.sin(t * 0.7 + b.p) * 0.01) * h;
+        const f = Math.sin(t * 6 + b.p) * 0.6 + 0.4;
+        ctx.strokeStyle = scene === "golden" ? "rgba(60,40,30,0.55)" : "rgba(40,48,52,0.5)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x - b.s, y - b.s * 0.2 * f);
+        ctx.quadraticCurveTo(x - b.s * 0.45, y - b.s * 0.55 * f, x, y);
+        ctx.quadraticCurveTo(x + b.s * 0.45, y - b.s * 0.55 * f, x + b.s, y - b.s * 0.2 * f);
+        ctx.stroke();
+      }
+
+      // fireworks (easter egg): rockets rise, then burst into falling sparks
+      if (partyRef.current !== partySeen) {
+        partySeen = partyRef.current;
+        for (let n = 0; n < 7; n++)
+          rockets.push({ x: rand(0.2, 0.8), y: 0.75, vy: rand(0.55, 0.75), top: rand(0.12, 0.32), hue: rand(0, 360), at: now + n * rand(280, 520) });
+      }
+      for (let n = rockets.length - 1; n >= 0; n--) {
+        const r = rockets[n];
+        if (now < r.at) continue;
+        r.y -= r.vy * dt;
+        ctx.fillStyle = `hsla(${r.hue},90%,80%,0.9)`;
+        ctx.fillRect(r.x * w - 1, r.y * h, 2, 6);
+        if (r.y <= r.top) {
+          rockets.splice(n, 1);
+          for (let k = 0; k < 70; k++) {
+            const a = (k / 70) * Math.PI * 2;
+            const sp = rand(0.5, 1) * 0.34;
+            sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp * (h / w), vy: Math.sin(a) * sp, age: 0, life: rand(1.1, 1.8), hue: r.hue + rand(-20, 20) });
+          }
+          flash = Math.max(flash, 0.25);
+        }
+      }
+      if (sparks.length) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let n = sparks.length - 1; n >= 0; n--) {
+          const p = sparks[n];
+          p.age += dt;
+          if (p.age > p.life) {
+            sparks.splice(n, 1);
+            continue;
+          }
+          p.vy += 0.12 * dt;
+          p.vx *= 0.985;
+          p.vy *= 0.985;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          const a = 1 - p.age / p.life;
+          ctx.fillStyle = `hsla(${p.hue},95%,${60 + a * 25}%,${a})`;
+          ctx.beginPath();
+          ctx.arc(p.x * w, p.y * h, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      if (!rain && flash > 0) {
+        ctx.fillStyle = `rgba(255,240,220,${flash * 0.18})`;
+        ctx.fillRect(0, 0, w, h);
+        flash = Math.max(0, flash - dt * 1.5);
       }
 
       // dust catching the light

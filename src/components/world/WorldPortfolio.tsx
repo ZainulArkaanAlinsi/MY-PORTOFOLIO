@@ -90,6 +90,8 @@ export default function WorldPortfolio() {
   const [sky, setSky] = useState<Sky>("clear");
   const [intro, setIntro] = useState<"pre" | "play" | "done">("pre");
   const [par, setPar] = useState({ x: 0, y: 0 });
+  const [party, setParty] = useState(0);
+  const taps = useRef<number[]>([]);
   const canvasRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const isDesktop = useSyncExternalStore(
@@ -217,6 +219,28 @@ export default function WorldPortfolio() {
     return () => window.removeEventListener("keydown", onKey);
   }, [lang]);
 
+  // Easter egg: typing the owner's name anywhere starts fireworks.
+  useEffect(() => {
+    let typed = "";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]")) return;
+      if (e.key.length !== 1) return;
+      typed = (typed + e.key.toLowerCase()).slice(-6);
+      if (typed === "zainul") setParty((n) => n + 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  // ...and so do three quick taps on the tower.
+  const tapTower = () => {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((x) => now - x < 1500), now];
+    if (taps.current.length >= 3) {
+      taps.current = [];
+      setParty((n) => n + 1);
+    }
+  };
+
   // Every way of switching (click, keys, Escape) opens the new panel at its top.
   useEffect(() => {
     if (window.matchMedia(DESKTOP).matches) panelRef.current?.scrollTo({ top: 0 });
@@ -282,9 +306,9 @@ export default function WorldPortfolio() {
             <SeaMotion scene={scene} running={animate && !hidden && !inside} />
             <WorldLife time={time} sky={sky} />
 
-            <span className="w-pin" style={{ left: `${landmark.x}%`, top: `${landmark.y}%` }} aria-hidden>
+            <button className="w-pin" style={{ left: `${landmark.x}%`, top: `${landmark.y}%` }} onClick={tapTower} tabIndex={-1} aria-hidden>
               {profile.handle}
-            </span>
+            </button>
 
             {hotspots.map((h) => (
               <button
@@ -306,7 +330,12 @@ export default function WorldPortfolio() {
             ))}
           </div>
 
-          <Atmosphere scene={scene} running={animate && !hidden && !inside} />
+          <Atmosphere scene={scene} running={animate && !hidden && !inside} party={party} />
+          {party > 0 && (
+            <p className="w-toast" key={party} role="status">
+              {t.world.party}
+            </p>
+          )}
           {active !== "home" && <Guide section={active} still={reduced || hidden} />}
           <MusicPanel />
           <EnvPanel time={time} autoOn={timePick === "auto"} sky={sky} setTime={setTimePick} setSky={setSky} />
