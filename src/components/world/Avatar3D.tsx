@@ -3,112 +3,295 @@
 import { useEffect, useRef, useState } from "react";
 import type * as THREE_NS from "three";
 
-// The guide as a blocky voxel person, two blocks tall: pixel-art boxes built
-// in code (no model files), wearing the owner's outfit: short dark hair,
-// glasses, white tee, khaki trousers, white sneakers. Limbs swing when the
-// guide walks, the head bobs while talking, and a click gets a wave.
+// The guide as a blocky voxel person, two blocks tall, built in code (no model
+// files). Clean 16 px pixel art with the owner's outfit: dark side-parted hair,
+// glasses, white tee, khaki trousers, white sneakers. Shading is baked per
+// face so it reads crisply on any scene. Jointed at elbows and knees; every
+// joint eases toward its target, so walking, idling, talking and waving blend
+// instead of snapping.
 
 type Props = { walking: boolean; dir: 1 | -1; hop: number; talk: string; still: boolean };
 
-const C = {
-  H: "#2a1f19", // hair
-  h: "#3a2b22", // hair highlight
-  S: "#c98f68", // skin
-  s: "#b57c57", // skin shade
-  G: "#18181a", // glasses frame
-  W: "#f4f4f2", // eye white
-  P: "#3b2a20", // pupil
-  M: "#8a4f3c", // mouth
-  T: "#eeedea", // tee
-  t: "#d9d8d3", // tee shade
-  K: "#b9a27a", // khaki
-  k: "#a38e68", // khaki shade
-  F: "#f1f1ef", // sneaker
-  f: "#9a9a98", // sole
+const COL = {
+  hair: "#251b16",
+  hairHi: "#3b2c23",
+  skin: "#c8906b",
+  skinSh: "#b47e5b",
+  skinDk: "#9c6a4b",
+  frame: "#141416",
+  white: "#f6f5f2",
+  iris: "#3a271d",
+  glint: "#ffffff",
+  mouth: "#7a4434",
+  mouthIn: "#43201a",
+  tee: "#f1f0ec",
+  teeSh: "#dedcd6",
+  teeRib: "#cfcdc6",
+  khaki: "#bba57d",
+  khakiSh: "#a69069",
+  khakiDk: "#8f7a56",
+  shoe: "#f3f3f1",
+  shoeSh: "#d6d6d3",
+  lace: "#a9a9a6",
+  sole: "#7b7b78",
 };
 
-// A face texture from rows of palette letters; a little per-pixel noise keeps
-// flat areas from looking like plastic.
-function face(THREE: typeof THREE_NS, rows: string[]) {
-  const h = rows.length;
-  const w = rows[0].length;
+type Paint = (x: number, y: number, w: number, h: number, c: string) => void;
+
+function makeTex(THREE: typeof THREE_NS, w: number, h: number, draw: (p: Paint) => void) {
   const cv = document.createElement("canvas");
   cv.width = w;
   cv.height = h;
   const c = cv.getContext("2d")!;
-  let seed = (rows.join("").length * 7919) % 2147483647 || 1;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const col = new THREE.Color(C[rows[y][x] as keyof typeof C]);
-      col.offsetHSL(0, 0, (rnd() - 0.5) * 0.02);
-      c.fillStyle = `#${col.getHexString()}`;
-      c.fillRect(x, y, 1, 1);
-    }
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-  return tex;
+  draw((x, y, ww, hh, col) => {
+    c.fillStyle = col;
+    c.fillRect(x, y, ww, hh);
+  });
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  return t;
 }
 
-const fill = (ch: string, w: number, h: number) => Array.from({ length: h }, () => ch.repeat(w));
+/* ---------------- pixel art (16 texels per 8 body units) ---------------- */
 
-// Box face order in three.js: +x, -x, +y (top), -y (bottom), +z (front), -z (back)
-function part(THREE: typeof THREE_NS, size: [number, number, number], faces: string[][]) {
-  const mats = faces.map((rows) => new THREE.MeshLambertMaterial({ map: face(THREE, rows) }));
+function drawFace(p: Paint, opts: { blink: boolean; open: boolean }) {
+  p(0, 0, 16, 16, COL.skin);
+  // side-parted hair with a fringe sweeping to one side
+  p(0, 0, 16, 4, COL.hair);
+  p(0, 4, 2, 3, COL.hair);
+  p(14, 4, 2, 3, COL.hair);
+  p(2, 4, 8, 1, COL.hair);
+  p(3, 5, 4, 1, COL.hair);
+  p(4, 1, 3, 1, COL.hairHi);
+  p(10, 2, 3, 1, COL.hairHi);
+  // brows
+  p(3, 6, 4, 1, COL.hair);
+  p(9, 6, 4, 1, COL.hair);
+  // glasses
+  for (const x0 of [2, 9]) {
+    p(x0, 7, 5, 1, COL.frame);
+    p(x0, 10, 5, 1, COL.frame);
+    p(x0, 7, 1, 4, COL.frame);
+    p(x0 + 4, 7, 1, 4, COL.frame);
+  }
+  p(7, 8, 2, 1, COL.frame);
+  p(0, 8, 2, 1, COL.frame);
+  p(14, 8, 2, 1, COL.frame);
+  // eyes
+  if (opts.blink) {
+    p(3, 9, 3, 1, COL.skinDk);
+    p(10, 9, 3, 1, COL.skinDk);
+  } else {
+    p(3, 8, 1, 2, COL.white);
+    p(4, 8, 2, 2, COL.iris);
+    p(4, 8, 1, 1, COL.glint);
+    p(12, 8, 1, 2, COL.white);
+    p(10, 8, 2, 2, COL.iris);
+    p(10, 8, 1, 1, COL.glint);
+  }
+  // nose and cheeks
+  p(7, 11, 2, 1, COL.skinSh);
+  p(7, 12, 2, 1, COL.skinDk);
+  // mouth
+  if (opts.open) {
+    p(6, 13, 4, 2, COL.mouthIn);
+    p(6, 13, 4, 1, COL.white);
+  } else {
+    p(6, 13, 4, 1, COL.mouth);
+    p(5, 12, 1, 1, COL.skinSh);
+    p(10, 12, 1, 1, COL.skinSh);
+  }
+  p(0, 15, 16, 1, COL.skinSh);
+}
+
+// side of the head; `front` is the texel column that meets the face
+function drawHeadSide(p: Paint, frontLeft: boolean) {
+  const X = (x: number, w = 1) => (frontLeft ? x : 16 - x - w);
+  p(0, 0, 16, 16, COL.skin);
+  p(0, 0, 16, 5, COL.hair);
+  p(X(6), 5, 10, 9, COL.hair); // back half
+  p(X(4), 5, 2, 4, COL.hair); // sideburn
+  p(X(10), 2, 3, 1, COL.hairHi);
+  p(X(7), 8, 2, 4, COL.skinSh); // ear
+  p(X(7), 9, 1, 2, COL.skinDk);
+  p(X(0), 8, 7, 1, COL.frame); // glasses arm
+  p(0, 15, 16, 1, COL.skinSh);
+}
+
+function drawHeadBack(p: Paint) {
+  p(0, 0, 16, 16, COL.hair);
+  p(3, 3, 4, 1, COL.hairHi);
+  p(9, 6, 4, 1, COL.hairHi);
+  p(5, 10, 3, 1, COL.hairHi);
+  p(0, 14, 16, 2, COL.skinSh);
+}
+
+function drawHeadTop(p: Paint) {
+  p(0, 0, 16, 16, COL.hair);
+  p(6, 0, 1, 16, COL.skinSh); // the parting
+  p(2, 3, 3, 1, COL.hairHi);
+  p(9, 5, 4, 1, COL.hairHi);
+  p(3, 10, 3, 1, COL.hairHi);
+  p(10, 12, 3, 1, COL.hairHi);
+}
+
+function drawTeeFront(p: Paint) {
+  p(0, 0, 16, 24, COL.tee);
+  p(6, 0, 4, 2, COL.skin); // neck opening
+  p(5, 0, 1, 2, COL.teeRib);
+  p(10, 0, 1, 2, COL.teeRib);
+  p(6, 2, 4, 1, COL.teeRib);
+  p(0, 0, 1, 24, COL.teeSh);
+  p(15, 0, 1, 24, COL.teeSh);
+  p(4, 9, 1, 3, COL.teeSh); // soft folds
+  p(11, 14, 1, 3, COL.teeSh);
+  p(0, 22, 16, 2, COL.teeSh); // hem
+}
+
+function drawTeeBack(p: Paint) {
+  p(0, 0, 16, 24, COL.tee);
+  p(5, 0, 6, 1, COL.teeRib);
+  p(0, 0, 1, 24, COL.teeSh);
+  p(15, 0, 1, 24, COL.teeSh);
+  p(7, 6, 1, 6, COL.teeSh);
+  p(0, 22, 16, 2, COL.teeSh);
+}
+
+function drawTeeSide(p: Paint) {
+  p(0, 0, 8, 24, COL.tee);
+  p(3, 0, 2, 24, COL.teeSh); // side seam
+  p(0, 22, 8, 2, COL.teeSh);
+}
+
+function drawTeeTop(p: Paint) {
+  p(0, 0, 16, 8, COL.tee);
+  p(6, 2, 4, 4, COL.skin);
+}
+
+function drawUpperArm(p: Paint) {
+  p(0, 0, 8, 12, COL.skin);
+  p(0, 0, 8, 6, COL.tee);
+  p(0, 5, 8, 1, COL.teeRib); // sleeve hem
+  p(0, 6, 8, 1, COL.skinSh); // shadow under the sleeve
+}
+
+function drawForearm(p: Paint) {
+  p(0, 0, 8, 12, COL.skin);
+  p(0, 8, 8, 4, COL.skinSh); // hand
+  p(2, 11, 1, 1, COL.skinDk);
+  p(5, 11, 1, 1, COL.skinDk);
+}
+
+function drawThigh(p: Paint, front: boolean) {
+  p(0, 0, 8, 12, COL.khaki);
+  if (front) {
+    p(0, 0, 3, 1, COL.khakiDk); // pocket line
+    p(2, 1, 1, 2, COL.khakiDk);
+  }
+  p(0, 11, 8, 1, COL.khakiSh);
+}
+
+function drawShin(p: Paint, front: boolean) {
+  p(0, 0, 8, 12, COL.khaki);
+  p(0, 5, 8, 1, COL.khakiDk); // cuff
+  p(0, 6, 8, 6, COL.shoe);
+  if (front) {
+    p(2, 7, 4, 1, COL.lace);
+    p(2, 9, 4, 1, COL.lace);
+  }
+  p(0, 10, 8, 1, COL.shoeSh);
+  p(0, 11, 8, 1, COL.sole);
+}
+
+/* ---------------- model ---------------- */
+
+// baked light per face: +x, -x, top, bottom, front, back
+const SHADE = [0.86, 0.86, 1.0, 0.62, 0.98, 0.78];
+
+function box(THREE: typeof THREE_NS, size: [number, number, number], faces: THREE_NS.Texture[]) {
+  const mats = faces.map((map, i) => {
+    const m = new THREE.MeshBasicMaterial({ map });
+    m.color.setScalar(SHADE[i]);
+    return m;
+  });
   return new THREE.Mesh(new THREE.BoxGeometry(...size), mats);
 }
 
 function buildPerson(THREE: typeof THREE_NS) {
-  const px = 1.8 / 32; // 32 pixels tall, 1.8 m
-  const head = part(THREE, [8 * px, 8 * px, 8 * px], [
-    ["HHHHHHHH", "HHHHHHHH", "HHHHHHSS", "HHHHHSSS", "HHHHSSSS", "HHHHSSSS", "HHHSSSSS", "HHHSSSSS"],
-    ["HHHHHHHH", "HHHHHHHH", "SSHHHHHH", "SSSHHHHH", "SSSSHHHH", "SSSSHHHH", "SSSSSHHH", "SSSSSHHH"],
-    ["HHhHHHHH", "HHHHHhHH", "HhHHHHHH", "HHHHHHhH", "HHHHhHHH", "HhHHHHHH", "HHHHHHhH", "HHhHHHHH"],
-    fill("S", 8, 8),
-    ["HHHhHHHH", "HHHHHHHH", "HSSSSSSH", "SGGGGGGS", "SWPGGPWS", "SGGSSGGS", "SSSssSSS", "SSMMMMSS"],
-    ["HHHHHHHH", "HHHhHHHH", "HHHHHHHH", "HHHHHhHH", "HHHHHHHH", "HhHHHHHH", "HHHHHHHH", "sSSSSSSs"],
-  ]);
-  const teeSide = ["TTTT", "TTTT", "TTTT", "TTTT", "TTTT", "TTTT", "TTTT", "TTTT", "TTTT", "TTTT", "TTTT", "tttt"];
-  const body = part(THREE, [8 * px, 12 * px, 4 * px], [
-    teeSide,
-    teeSide,
-    ["TTSSSSTT", "TTTSSTTT", "TTTTTTTT", "TTTTTTTT"],
-    fill("t", 8, 4),
-    ["TTTSSTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "tttttttt"],
-    ["TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "TTTTTTTT", "tttttttt"],
-  ]);
-  const armRows = ["TTTT", "TTTT", "TTTT", "tttt", "SSSS", "SSSS", "SSSS", "SSSS", "SSSS", "SSSS", "SSSS", "ssss"];
-  const arm = () => part(THREE, [4 * px, 12 * px, 4 * px], [armRows, armRows, fill("T", 4, 4), fill("s", 4, 4), armRows, armRows]);
-  const legRows = ["KKKK", "KKKK", "KKKK", "KKKK", "KKKK", "KKKK", "KKKK", "KKKK", "kkkk", "FFFF", "FFFF", "ffff"];
-  const leg = () => part(THREE, [4 * px, 12 * px, 4 * px], [legRows, legRows, fill("K", 4, 4), fill("f", 4, 4), legRows, legRows]);
+  const u = 1.8 / 32; // 32 units tall, 1.8 m
+  const T = (w: number, h: number, d: (p: Paint) => void) => makeTex(THREE, w, h, d);
 
-  // pivots at the neck, shoulders and hips so limbs swing like a person's
-  const root = new THREE.Group();
-  const hips = 12 * px;
-  const pivot = (mesh: THREE_NS.Mesh, x: number, y: number, drop: number) => {
+  const faceOpen = T(16, 16, (p) => drawFace(p, { blink: false, open: false }));
+  const faceTalk = T(16, 16, (p) => drawFace(p, { blink: false, open: true }));
+  const faceBlink = T(16, 16, (p) => drawFace(p, { blink: true, open: false }));
+  const head = box(THREE, [8 * u, 8 * u, 8 * u], [
+    T(16, 16, (p) => drawHeadSide(p, false)),
+    T(16, 16, (p) => drawHeadSide(p, true)),
+    T(16, 16, drawHeadTop),
+    T(16, 16, (p) => p(0, 0, 16, 16, COL.skinSh)),
+    faceOpen,
+    T(16, 16, drawHeadBack),
+  ]);
+  const headMat = (head.material as THREE_NS.MeshBasicMaterial[])[4];
+
+  const teeSide = T(8, 24, drawTeeSide);
+  const body = box(THREE, [8 * u, 12 * u, 4 * u], [teeSide, teeSide, T(16, 8, drawTeeTop), T(16, 8, (p) => p(0, 0, 16, 8, COL.teeSh)), T(16, 24, drawTeeFront), T(16, 24, drawTeeBack)]);
+
+  const upper = T(8, 12, drawUpperArm);
+  const fore = T(8, 12, drawForearm);
+  const thighF = T(8, 12, (p) => drawThigh(p, true));
+  const thigh = T(8, 12, (p) => drawThigh(p, false));
+  const shinF = T(8, 12, (p) => drawShin(p, true));
+  const shin = T(8, 12, (p) => drawShin(p, false));
+  const tee = T(8, 8, (p) => p(0, 0, 8, 8, COL.tee));
+  const skin = T(8, 8, (p) => p(0, 0, 8, 8, COL.skinSh));
+  const khaki = T(8, 8, (p) => p(0, 0, 8, 8, COL.khaki));
+  const sole = T(8, 8, (p) => p(0, 0, 8, 8, COL.sole));
+
+  const seg = (faces: THREE_NS.Texture[]) => box(THREE, [4 * u, 6 * u, 4 * u], faces);
+  // a joint: group at the pivot, mesh hanging below it
+  const joint = (parent: THREE_NS.Object3D, mesh: THREE_NS.Mesh | null, x: number, y: number) => {
     const g = new THREE.Group();
     g.position.set(x, y, 0);
-    mesh.position.y = -drop;
-    g.add(mesh);
-    root.add(g);
+    if (mesh) {
+      mesh.position.y = -3 * u;
+      g.add(mesh);
+    }
+    parent.add(g);
     return g;
   };
-  body.position.y = hips + 6 * px;
-  root.add(body);
-  const headG = new THREE.Group();
-  headG.position.y = hips + 12 * px;
-  head.position.y = 4 * px;
-  headG.add(head);
-  root.add(headG);
-  const armL = pivot(arm(), 6 * px, hips + 10 * px, 4 * px);
-  const armR = pivot(arm(), -6 * px, hips + 10 * px, 4 * px);
-  const legL = pivot(leg(), 2 * px, hips, 6 * px);
-  const legR = pivot(leg(), -2 * px, hips, 6 * px);
-  return { root, headG, armL, armR, legL, legR };
+
+  const root = new THREE.Group();
+  const hips = new THREE.Group();
+  hips.position.y = 12 * u;
+  root.add(hips);
+  const torso = new THREE.Group();
+  hips.add(torso);
+  body.position.y = 6 * u;
+  torso.add(body);
+  const neck = new THREE.Group();
+  neck.position.y = 12 * u;
+  head.position.y = 4 * u;
+  neck.add(head);
+  torso.add(neck);
+
+  const arm = (side: 1 | -1) => {
+    const shoulder = joint(torso, seg([upper, upper, tee, skin, upper, upper]), side * 6 * u, 12 * u);
+    const elbow = joint(shoulder, seg([fore, fore, skin, skin, fore, fore]), 0, -6 * u);
+    return { shoulder, elbow };
+  };
+  const leg = (side: 1 | -1) => {
+    const hip = joint(hips, seg([thigh, thigh, khaki, khaki, thighF, thigh]), side * 2 * u, 0);
+    const knee = joint(hip, seg([shin, shin, khaki, sole, shinF, shin]), 0, -6 * u);
+    return { hip, knee };
+  };
+  return { root, hips, torso, neck, armL: arm(1), armR: arm(-1), legL: leg(1), legR: leg(-1), headMat, faceOpen, faceTalk, faceBlink };
 }
+
+/* ---------------- component ---------------- */
 
 type Rig = {
   setWalking: (on: boolean) => void;
@@ -118,6 +301,8 @@ type Rig = {
   setRunning: (on: boolean) => void;
   dispose: () => void;
 };
+
+const ease = (x: number) => x * x * (3 - 2 * x);
 
 export function Avatar3D({ walking, dir, hop, talk, still }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -142,64 +327,122 @@ export function Avatar3D({ walking, dir, hop, talk, still }: Props) {
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(20, 0.42, 0.1, 50);
-      camera.position.set(0, 1.05, 6.4);
-      camera.lookAt(0, 0.95, 0);
-      scene.add(new THREE.HemisphereLight("#ffffff", "#8a9488", 2.1));
-      const key = new THREE.DirectionalLight("#fff3e2", 1.5);
-      key.position.set(2.5, 4, 3);
-      scene.add(key);
+      camera.position.set(0, 1.1, 6.4);
+      camera.lookAt(0, 0.96, 0);
 
       const p = buildPerson(THREE);
       const holder = new THREE.Group();
       holder.add(p.root);
       scene.add(holder);
 
+      // every joint eases toward a target each frame
+      const joints = [p.hips, p.torso, p.neck, p.armL.shoulder, p.armL.elbow, p.armR.shoulder, p.armR.elbow, p.legL.hip, p.legL.knee, p.legR.hip, p.legR.knee];
+      const target = new Map<THREE_NS.Object3D, THREE_NS.Euler>(joints.map((j) => [j, new THREE.Euler()]));
+      const set = (j: THREE_NS.Object3D, x = 0, y = 0, z = 0) => target.get(j)!.set(x, y, z);
+
       let walk = false;
-      let walkAmt = 0; // eases in and out so steps never snap
+      let walkAmt = 0;
       let phase = 0;
       let waveT = -1;
       let talkT = -1;
       let yaw = 0.35;
       let yawTo = 0.35;
+      let look = { y: 0, x: 0 };
+      let lookTo = { y: 0, x: 0 };
+      let nextLook = 1.5;
+      let nextBlink = 2.5;
+      let blinkT = -1;
       let running = true;
       let raf = 0;
       const clock = new THREE.Clock();
+
       const pose = (dt: number) => {
         const t = clock.elapsedTime;
-        walkAmt += ((walk ? 1 : 0) - walkAmt) * Math.min(1, dt * 6);
-        phase += dt * 7.5 * walkAmt;
-        const swing = Math.sin(phase) * 0.75 * walkAmt;
-        const breathe = Math.sin(t * 1.8) * 0.04 * (1 - walkAmt);
-        p.legL.rotation.x = swing;
-        p.legR.rotation.x = -swing;
-        p.armL.rotation.x = -swing + breathe;
-        p.armR.rotation.x = swing - breathe;
-        p.armL.rotation.z = 0.05 + Math.abs(breathe) * 0.5;
-        p.armR.rotation.z = -0.05 - Math.abs(breathe) * 0.5;
-        p.root.position.y = Math.abs(Math.cos(phase)) * 0.04 * walkAmt;
-        // idle: the head looks around a little
-        p.headG.rotation.y = Math.sin(t * 0.5) * 0.25 * (1 - walkAmt);
-        p.headG.rotation.x = 0;
+        walkAmt += ((walk ? 1 : 0) - walkAmt) * Math.min(1, dt * 4);
+        phase += dt * 6.4 * Math.max(walkAmt, 0.001);
+        const s = Math.sin(phase);
+        const w = walkAmt;
+        const idle = 1 - w;
+        const breath = Math.sin(t * 1.7);
+
+        // legs: thighs swing, knees fold on the forward swing
+        const kneeL = Math.max(0, Math.sin(phase + 1.1)) * 0.9;
+        const kneeR = Math.max(0, Math.sin(phase + Math.PI + 1.1)) * 0.9;
+        set(p.legL.hip, -s * 0.55 * w, 0, 0.015 * idle);
+        set(p.legL.knee, kneeL * w);
+        set(p.legR.hip, s * 0.55 * w, 0, -0.015 * idle);
+        set(p.legR.knee, kneeR * w);
+
+        // arms swing against the legs, elbows soft
+        set(p.armL.shoulder, s * 0.5 * w + breath * 0.03 * idle, 0, 0.07 + 0.02 * breath * idle);
+        set(p.armL.elbow, -0.18 - 0.35 * Math.max(0, -s) * w);
+        set(p.armR.shoulder, -s * 0.5 * w - breath * 0.03 * idle, 0, -0.07 - 0.02 * breath * idle);
+        set(p.armR.elbow, -0.18 - 0.35 * Math.max(0, s) * w);
+
+        // body: lean and twist on the walk, weight shift and breathing at rest
+        set(p.hips, 0, -s * 0.06 * w, Math.sin(t * 0.45) * 0.025 * idle);
+        set(p.torso, 0.07 * w, s * 0.1 * w, -Math.sin(t * 0.45) * 0.02 * idle);
+        p.torso.scale.y = 1 + breath * 0.007 * idle;
+        p.root.position.y = (Math.cos(phase * 2) * 0.5 + 0.5) * 0.035 * w;
+
+        // the head glances around now and then
+        if (t > nextLook) {
+          lookTo = { y: (Math.random() - 0.5) * 0.7, x: (Math.random() - 0.4) * 0.18 };
+          nextLook = t + 2 + Math.random() * 2.5;
+        }
+        look = { y: look.y + (lookTo.y - look.y) * Math.min(1, dt * 3), x: look.x + (lookTo.x - look.x) * Math.min(1, dt * 3) };
+        set(p.neck, look.x * idle, look.y * idle - s * 0.07 * w, 0);
+
         if (talkT >= 0) {
           talkT += dt;
-          p.headG.rotation.x = Math.sin(talkT * 9) * 0.06;
-          p.armR.rotation.x -= (Math.sin(talkT * 3) * 0.35 + 0.3) * (1 - walkAmt);
-          if (talkT > 2.6) talkT = -1;
+          const k = ease(Math.min(1, talkT * 3)) * ease(Math.min(1, Math.max(0, (2.8 - talkT) * 3))) * idle;
+          const n = target.get(p.neck)!;
+          n.x += Math.sin(talkT * 7) * 0.05 * k;
+          const sh = target.get(p.armR.shoulder)!;
+          sh.x += (-0.55 + Math.sin(talkT * 3.2) * 0.15) * k;
+          sh.z -= 0.12 * k;
+          target.get(p.armR.elbow)!.x += (-0.9 + Math.sin(talkT * 4.1) * 0.2) * k;
+          p.headMat.map = Math.sin(talkT * 19) > 0.1 && talkT < 2.6 ? p.faceTalk : p.faceOpen;
+          if (talkT > 2.8) {
+            talkT = -1;
+            p.headMat.map = p.faceOpen;
+          }
         }
         if (waveT >= 0) {
           waveT += dt;
-          const up = Math.min(1, waveT * 5) * Math.min(1, Math.max(0, (1.6 - waveT) * 5));
-          p.armL.rotation.z = 0.05 + up * 2.6 + Math.sin(waveT * 14) * 0.25 * up;
-          p.armL.rotation.x = 0;
-          p.root.position.y += Math.max(0, Math.sin((Math.min(waveT, 0.4) * Math.PI) / 0.4)) * 0.12;
-          if (waveT > 1.6) waveT = -1;
+          const k = ease(Math.min(1, waveT * 3.5)) * ease(Math.min(1, Math.max(0, (1.9 - waveT) * 3.5)));
+          const sh = target.get(p.armL.shoulder)!;
+          sh.set(sh.x * (1 - k), 0, sh.z * (1 - k) + (2.5 + Math.sin(waveT * 12) * 0.22) * k);
+          target.get(p.armL.elbow)!.x = -0.35 * k + target.get(p.armL.elbow)!.x * (1 - k);
+          p.root.position.y += Math.max(0, Math.sin(Math.min(waveT, 0.45) * (Math.PI / 0.45))) * 0.1;
+          if (waveT > 1.9) waveT = -1;
+        }
+
+        // blinking
+        if (t > nextBlink && blinkT < 0 && talkT < 0) {
+          blinkT = 0;
+          nextBlink = t + 2.5 + Math.random() * 3;
+        }
+        if (blinkT >= 0) {
+          blinkT += dt;
+          p.headMat.map = blinkT < 0.12 ? p.faceBlink : p.faceOpen;
+          if (blinkT >= 0.12) blinkT = -1;
+        }
+
+        const k = Math.min(1, dt * 12);
+        for (const j of joints) {
+          const e = target.get(j)!;
+          j.rotation.x += (e.x - j.rotation.x) * k;
+          j.rotation.y += (e.y - j.rotation.y) * k;
+          j.rotation.z += (e.z - j.rotation.z) * k;
         }
       };
+
       const frame = () => {
         raf = requestAnimationFrame(frame);
         if (!running) return;
         const dt = Math.min(clock.getDelta(), 0.05);
-        yaw += (yawTo - yaw) * Math.min(1, dt * 5);
+        yaw += (yawTo - yaw) * Math.min(1, dt * 4);
         holder.rotation.y = yaw;
         pose(dt);
         renderer.render(scene, camera);
@@ -230,15 +473,17 @@ export function Avatar3D({ walking, dir, hop, talk, still }: Props) {
         dispose: () => {
           cancelAnimationFrame(raf);
           ro.disconnect();
+          const maps = new Set<THREE_NS.Texture>([p.faceOpen, p.faceTalk, p.faceBlink]);
           scene.traverse((o) => {
             const m = o as THREE_NS.Mesh;
             m.geometry?.dispose();
-            const mats = (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) as THREE_NS.MeshLambertMaterial[];
+            const mats = (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) as THREE_NS.MeshBasicMaterial[];
             for (const mat of mats) {
-              mat.map?.dispose();
+              if (mat.map) maps.add(mat.map);
               mat.dispose();
             }
           });
+          maps.forEach((t) => t.dispose());
           renderer.dispose();
           renderer.forceContextLoss();
         },
@@ -262,7 +507,7 @@ export function Avatar3D({ walking, dir, hop, talk, still }: Props) {
     const r = rig.current;
     if (!r) return;
     r.setWalking(walking);
-    r.face(walking ? dir * 1.35 : 0.35 * dir);
+    r.face(walking ? dir * 1.3 : 0.35 * dir);
   }, [walking, dir]);
 
   useEffect(() => {
@@ -271,7 +516,7 @@ export function Avatar3D({ walking, dir, hop, talk, still }: Props) {
 
   useEffect(() => {
     if (!walking && talk) rig.current?.talk();
-    // a new line comes with a little talking gesture
+    // a new line comes with talking: mouth, nods and a hand gesture
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [talk]);
 
