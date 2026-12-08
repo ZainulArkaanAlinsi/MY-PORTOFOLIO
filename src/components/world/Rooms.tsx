@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Award, BookOpen, Bot, Check, Coffee, Cpu, FileText, GraduationCap, Lamp, Layers, Loader2, Mail, Monitor, Presentation, Rocket, Server, ShieldAlert, Terminal, X } from "lucide-react";
+import { ArrowUpRight, Armchair, Award, BarChart3, BookOpen, Bot, Brain, Check, ClipboardList, Coffee, Database, Flower2, Cpu, FileText, GraduationCap, Lamp, Layers, Loader2, Mail, Monitor, Presentation, Rocket, Server, ShieldAlert, Terminal, Truck, X } from "lucide-react";
 import { education, featuredProjects, profile, skillGroups } from "@/data/portfolio";
 import { chapters } from "@/data/school";
 import type { DistrictId } from "@/data/world";
@@ -426,7 +426,7 @@ type Props = {
 /* Things in the room you can click                                    */
 /* ------------------------------------------------------------------ */
 
-type Thing = "projects" | "terminal" | "lamp" | "coffee" | "board" | "books" | "certs";
+type Thing = "projects" | "terminal" | "lamp" | "coffee" | "board" | "books" | "certs" | "stack" | "repos" | "deploy" | "drill" | "brain" | "plant" | "sofa";
 // spots in percent of the room photo (the frame keeps the photo's 16:9)
 const THINGS: Partial<Record<RoomId, { id: Thing; x: number; y: number }[]>> = {
   desk: [
@@ -440,8 +440,19 @@ const THINGS: Partial<Record<RoomId, { id: Thing; x: number; y: number }[]>> = {
     { id: "books", x: 10, y: 87 },
     { id: "certs", x: 20, y: 61 },
   ],
+  server: [
+    { id: "stack", x: 50, y: 26 },
+    { id: "repos", x: 11, y: 24 },
+    { id: "deploy", x: 63.5, y: 67 },
+    { id: "drill", x: 72, y: 80.5 },
+  ],
+  ai: [
+    { id: "brain", x: 47, y: 30 },
+    { id: "plant", x: 62.5, y: 60 },
+    { id: "sofa", x: 85.5, y: 69 },
+  ],
 };
-const THING_ICON = { projects: Layers, terminal: Terminal, lamp: Lamp, coffee: Coffee, board: Presentation, books: BookOpen, certs: Award } as const;
+const THING_ICON = { projects: Layers, terminal: Terminal, lamp: Lamp, coffee: Coffee, board: Presentation, books: BookOpen, certs: Award, stack: BarChart3, repos: Database, deploy: Truck, drill: ClipboardList, brain: Brain, plant: Flower2, sofa: Armchair } as const;
 
 const all = (k: "books" | "certificates") => chapters.flatMap((c) => (c.items[k] ?? []).map((name) => ({ name, sem: c.semester, year: c.year })));
 
@@ -495,6 +506,63 @@ function ThingWindow({ id, onClose, onGo }: { id: Thing; onClose: () => void; on
         {go("work")}
       </RoomWindow>
     );
+  if (id === "stack") {
+    // counted from the featured projects themselves
+    const n = new Map<string, number>();
+    for (const p of featuredProjects) for (const s of p.stack) n.set(s, (n.get(s) ?? 0) + 1);
+    const rows = [...n].sort((a, b) => b[1] - a[1]);
+    const max = rows[0]?.[1] ?? 1;
+    return (
+      <RoomWindow title={th.stack} onClose={onClose}>
+        <small>{th.stackSub}</small>
+        <ul className="w-win__bars">
+          {rows.map(([name, c], i) => (
+            <li key={name}>
+              <span>{name}</span>
+              <i style={{ "--w": c / max, "--i": i } as React.CSSProperties} />
+              <b>
+                {c}/{featuredProjects.length}
+              </b>
+            </li>
+          ))}
+        </ul>
+        {go("skills")}
+      </RoomWindow>
+    );
+  }
+  if (id === "repos")
+    return (
+      <RoomWindow title={th.repos} onClose={onClose}>
+        <ul className="w-win__list">
+          {featuredProjects.map((p) => (
+            <li key={p.name}>
+              <i className="w-win__led" aria-hidden />
+              <span>
+                <strong>{p.github.replace("https://github.com/", "")}</strong>
+                <small>{p.name}</small>
+              </span>
+              <a href={p.github} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} GitHub`}>
+                <ArrowUpRight size={15} aria-hidden />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a className="w-btn" href={`${profile.social.github}?tab=repositories`} target="_blank" rel="noopener noreferrer">
+          {t.world.cs.archive} <ArrowUpRight size={14} aria-hidden />
+        </a>
+      </RoomWindow>
+    );
+  if (id === "brain") {
+    const brain = Object.fromEntries(skillGroups.map((g) => [g.label, g.items.map((i) => i.name)]));
+    return (
+      <RoomWindow title={th.brain} onClose={onClose}>
+        <pre className="w-snippet">
+          <code>{JSON.stringify({ name: profile.name, role: profile.title, skills: brain }, null, 2)}</code>
+        </pre>
+        {go("skills")}
+      </RoomWindow>
+    );
+  }
   if (id === "books" || id === "certs") {
     const list = all(id === "books" ? "books" : "certificates");
     return (
@@ -610,7 +678,10 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
   const [awake, setAwake] = useState(false);
   const [win, setWin] = useState<Thing | null>(null);
   const [lampOff, setLampOff] = useState(false);
-  const [quip, setQuip] = useState(0);
+  const [quip, setQuip] = useState({ n: 0, text: "" });
+  // facts that are true about me, minus the easter-egg hint
+  const facts = t.world.guide.facts.slice(0, -1);
+  const say = (text: string, icon: string) => setQuip((q) => ({ n: q.n + 1, text: `${icon} ${text}` }));
   if (win && !(THINGS[room] ?? []).some((x) => x.id === win)) setWin(null);
   const Icon = ICONS[room];
   const things = mode === "idle" ? (THINGS[room] ?? []) : [];
@@ -618,7 +689,11 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
   const use = (id: Thing) => {
     if (id === "terminal") onTerminal();
     else if (id === "lamp") setLampOff((o) => !o);
-    else if (id === "coffee") setQuip((q) => q + 1);
+    else if (id === "coffee") say(th.coffeeLine, "☕");
+    else if (id === "plant") say(th.plantLine, "🌼");
+    else if (id === "sofa") say(facts[(quip.n + 1) % facts.length], "💬");
+    else if (id === "deploy") shell.current?.querySelector<HTMLButtonElement>(".w-deploy .w-btn")?.click();
+    else if (id === "drill") onIncident();
     else setWin(id);
   };
 
@@ -791,9 +866,9 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
       )}
       {mode === "idle" && <RoomGuide room={room} reduced={reduced} />}
       {win && <ThingWindow id={win} onClose={() => setWin(null)} onGo={onGo} />}
-      {quip > 0 && (
-        <p className="w-toast w-room__quip" key={quip} role="status">
-          ☕ {th.coffeeLine}
+      {quip.n > 0 && (
+        <p className="w-toast w-room__quip" key={quip.n} role="status">
+          {quip.text}
         </p>
       )}
       {children}

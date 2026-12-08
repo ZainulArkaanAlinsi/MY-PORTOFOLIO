@@ -3344,3 +3344,27 @@ html.dark .w-shelf[data-kind="books"] li:nth-child(2n) { color: #fff; }
   .w-room[data-room="desk"] .w-room__guide { right: 0.5%; }
   [dir="rtl"] .w-room[data-room="desk"] .w-room__guide { right: auto; left: 0.5%; }
 }
+
+/* ---------- server room dashboard + racks ---------- */
+.w-win__bars { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.w-win__bars li { display: grid; grid-template-columns: 92px 1fr 36px; align-items: center; gap: 10px; font-size: 12.5px; }
+.w-win__bars i {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1f8f5a, #3ddc84);
+  transform-origin: left;
+  transform: scaleX(var(--w));
+  animation: w-bar 0.7s var(--w-ease) calc(var(--i) * 60ms) both;
+}
+[dir="rtl"] .w-win__bars i { transform-origin: right; }
+@keyframes w-bar { from { transform: scaleX(0); } }
+.w-win__bars b { color: #93a89b; font: 600 11.5px/1 ui-monospace, monospace; text-align: end; }
+.w-win__led { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 8px #3ddc84; animation: w-led 1.6s steps(2) infinite; }
+@keyframes w-led { 50% { opacity: 0.4; } }
+.w-win .w-snippet { max-height: 46dvh; overflow: auto; }
+@media (prefers-reduced-motion: reduce) { .w-win__bars i, .w-win__led { animation: none; } }
+/* AI zone: the guide stands by the table so the sofa stays clickable */
+@media (min-width: 640px) {
+  .w-room[data-room="ai"] .w-room__guide { right: 20%; }
+  [dir="rtl"] .w-room[data-room="ai"] .w-room__guide { right: auto; left: 20%; }
+}
