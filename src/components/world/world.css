@@ -1907,3 +1907,22 @@ html.dark .w-shelf[data-kind="books"] li:nth-child(2n) { color: #fff; }
     transition: none;
   }
 }
+
+.w-case__list {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.w-case__list li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.w-case__list svg {
+  margin-top: 4px;
+  color: var(--w-accent);
+}

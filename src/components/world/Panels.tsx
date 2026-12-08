@@ -182,6 +182,8 @@ function CaseStudy({ i, go }: { i: number; go: (i: number | null) => void }) {
   const p = featuredProjects[i];
   const n = featuredProjects.length;
   const next = (i + 1) % n;
+  // Problem and features only where the project's README documents them.
+  const cs = t.world.cs.cases[i];
   return (
     <article className="w-case" key={i}>
       <button className="w-back" onClick={() => go(null)}>
@@ -202,10 +204,29 @@ function CaseStudy({ i, go }: { i: number; go: (i: number | null) => void }) {
           <dd>{t.work.categories[i] ?? p.category}</dd>
         </div>
       </dl>
+      {cs?.problem && (
+        <section className="w-case__sec">
+          <h3 className="w-sub">{t.world.cs.problem}</h3>
+          <p className="w-p">{cs.problem}</p>
+        </section>
+      )}
       <section className="w-case__sec">
         <h3 className="w-sub">{t.world.cs.overview}</h3>
         <p className="w-p">{t.work.summaries[i] ?? p.summary}</p>
       </section>
+      {cs && (
+        <section className="w-case__sec">
+          <h3 className="w-sub">{t.world.cs.features}</h3>
+          <ul className="w-case__list">
+            {cs.features.map((f) => (
+              <li key={f}>
+                <Check size={14} aria-hidden />
+                {f}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="w-case__sec w-case__sec--out">
         <h3 className="w-sub">{t.world.cs.outcome}</h3>
         <p className="w-p">{t.work.impacts[i] ?? p.impact}</p>
@@ -224,6 +245,11 @@ function CaseStudy({ i, go }: { i: number; go: (i: number | null) => void }) {
         <a className="w-btn" href={p.github} target="_blank" rel="noopener noreferrer">
           <SiGithub size={16} /> {t.world.repo} <ArrowUpRight size={16} aria-hidden />
         </a>
+        {cs?.apk && (
+          <a className="w-btn w-btn--ghost" href={cs.apk} rel="noopener noreferrer">
+            <Download size={16} aria-hidden /> {t.world.cs.apk}
+          </a>
+        )}
         {p.demo && (
           <a className="w-btn w-btn--ghost" href={p.demo} target="_blank" rel="noopener noreferrer">
             {t.work.liveDemo} <ArrowUpRight size={16} aria-hidden />
