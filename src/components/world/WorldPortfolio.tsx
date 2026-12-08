@@ -9,6 +9,7 @@ import { WORLD_ASPECT, hotspots, landmark, type DistrictId, interiors } from "@/
 import { AboutPanel, ContactPanel, HomePanel, JourneyPanel, SkillsPanel, WorkPanel } from "./Panels";
 import ExperienceSwitch from "@/components/ExperienceSwitch";
 import { Ambience } from "./Ambience";
+import { Hud } from "./Hud";
 import type { RoomId } from "./Rooms";
 import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Scene, type Sky, type TimeMode } from "./Life";
 import { SeaMotion } from "./SeaMotion";
@@ -374,6 +375,7 @@ export default function WorldPortfolio() {
             onRoom={setRoom}
           />
           <Ambience scene={scene} time={time} sky={sky} room={room} />
+          <Hud />
           <EnvPanel time={time} autoOn={timePick === "auto"} sky={sky} setTime={setTimePick} setSky={setSky} />
 
           {active === "home" && intro === "done" && <p className="w-hint">{t.world.explore}</p>}

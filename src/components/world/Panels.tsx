@@ -142,11 +142,12 @@ export function SkillsPanel() {
                 {g.items.map((s) => {
                   const used = usedIn(s.name);
                   return (
-                    <li key={s.name}>
+                    <li key={s.name} title={used.length ? `${t.world.cs.usedIn}: ${used.map((p) => p.name).join(", ")}` : undefined}>
                       <span>{s.name}</span>
-                      {used.length > 0 && (
-                        <small title={`${t.world.cs.usedIn}: ${used.map((p) => p.name).join(", ")}`}>
-                          {used.length} {used.length === 1 ? t.world.cs.project : t.world.cs.projects}
+                      {/* a count only where it says something: one project reads weaker than none */}
+                      {used.length > 1 && (
+                        <small>
+                          {used.length} {t.world.cs.projects}
                         </small>
                       )}
                     </li>
@@ -325,6 +326,13 @@ export function WorkPanel() {
                     <Layers size={20} />
                   </span>
                 )}
+                <span className="w-card__stack" aria-hidden>
+                  {p.stack.slice(0, 3).map((s, j) => (
+                    <em key={s} style={{ "--j": j } as React.CSSProperties}>
+                      {s}
+                    </em>
+                  ))}
+                </span>
                 <strong>{p.name}</strong>
                 <span>
                   {t.work.categories[i] ?? p.category} · {p.year}
