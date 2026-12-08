@@ -343,6 +343,7 @@ export default function WorldPortfolio() {
           {active !== "home" && <Guide section={active} still={reduced || hidden} />}
           <MusicPanel />
           <Playground
+            onGo={go}
             active={active}
             scene={scene}
             party={party}

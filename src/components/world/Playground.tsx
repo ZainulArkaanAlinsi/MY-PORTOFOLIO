@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Bug, Code2, FlaskConical, Grid3x3, ShieldAlert, Terminal, Trophy, X } from "lucide-react";
+import { Bug, Code2, Cpu, FlaskConical, GraduationCap, Grid3x3, Monitor, Server, ShieldAlert, Terminal, Trophy, X } from "lucide-react";
 import { certifications, experience, featuredProjects, profile, skillGroups } from "@/data/portfolio";
 import { hotspots, landmark, type DistrictId } from "@/data/world";
 import { useApp } from "@/i18n/provider";
+import { RoomView, type RoomId } from "./Rooms";
 
 // The developer side of the island: a secret terminal, developer mode, a
 // find-the-bug mini game, a staged cyber incident and achievements. All of it
@@ -29,7 +30,7 @@ function loadAch(): AchId[] {
 /* ------------------------------------------------------------------ */
 
 type Line = { k: "cmd" | "out" | "err" | "acc" | "dim"; s: string };
-type Action = "matrix" | "incident" | "game" | "dev" | "party";
+type Action = "matrix" | "incident" | "game" | "dev" | "party" | `room:${RoomId}`;
 
 const HELP: Line[] = [
   { k: "acc", s: "Available commands" },
@@ -39,6 +40,9 @@ const HELP: Line[] = [
   { k: "out", s: "  experience  internship and teaching" },
   { k: "out", s: "  contact     email, GitHub, LinkedIn, CV" },
   { k: "out", s: "  certs       certificates" },
+  { k: "out", s: "  rooms       walk into a room (cd desk|server|lab|ai)" },
+  { k: "out", s: "  ask         talk to the island assistant" },
+  { k: "out", s: "  deploy      run a deploy in the server room" },
   { k: "out", s: "  matrix      code rain" },
   { k: "out", s: "  secret      ...?" },
   { k: "out", s: "  clear       clear the screen" },
@@ -97,6 +101,29 @@ function run(raw: string): { lines: Line[]; action?: Action; clear?: boolean } {
           { k: "out", s: `cv        ${profile.cv}` },
         ],
       };
+    case "rooms":
+      return {
+        lines: [
+          { k: "acc", s: "Rooms on the island:" },
+          { k: "out", s: "  cd desk     developer workspace" },
+          { k: "out", s: "  cd server   server room" },
+          { k: "out", s: "  cd lab      RPL lab (school)" },
+          { k: "out", s: "  cd ai       AI zone" },
+        ],
+      };
+    case "cd desk":
+    case "cd workspace":
+      return { lines: [{ k: "dim", s: "Walking to the workspace..." }], action: "room:desk" };
+    case "cd server":
+    case "deploy":
+      return { lines: [{ k: "dim", s: "Entering the server room..." }], action: "room:server" };
+    case "cd lab":
+    case "cd rpl":
+      return { lines: [{ k: "dim", s: "Entering the RPL lab..." }], action: "room:rpl" };
+    case "cd ai":
+    case "ask":
+    case "ai":
+      return { lines: [{ k: "dim", s: "Waking up the AI zone..." }], action: "room:ai" };
     case "clear":
     case "cls":
       return { lines: [], clear: true };
@@ -131,12 +158,15 @@ function run(raw: string): { lines: Line[]; action?: Action; clear?: boolean } {
 
 function TerminalDialog({ onClose, onAction }: { onClose: () => void; onAction: (a: Action) => void }) {
   const { t } = useApp();
-  const [shown, setShown] = useState<Line[]>([
-    { k: "acc", s: "zainul.dev terminal v1.0" },
-    { k: "dim", s: "Type help to see what you can do." },
+  const [shown, setShown] = useState<Line[]>([]);
+  // a short boot sequence so the terminal wakes up instead of just appearing
+  const queue = useRef<Line[]>([
+    { k: "dim", s: "booting zainul.dev shell..." },
+    { k: "dim", s: "mounting /projects /skills /journey  [ok]" },
+    { k: "acc", s: "zainul.dev terminal v2.0" },
+    { k: "out", s: "Type help to see what you can do, or rooms to walk around." },
   ]);
-  const queue = useRef<Line[]>([]);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [text, setText] = useState("");
   const history = useRef<string[]>([]);
   const cursor = useRef(-1);
@@ -214,6 +244,7 @@ function TerminalDialog({ onClose, onAction }: { onClose: () => void; onAction: 
           </span>
           <input
             ref={input}
+            className={busy ? "is-busy" : undefined}
             value={text}
             onChange={(e) => setText(e.target.value)}
             aria-label={t.world.lab.terminal}
@@ -364,7 +395,7 @@ const LOG = [
   "monitor traffic back to baseline",
 ];
 
-function Incident({ onDone, reduced }: { onDone: (completed: boolean) => void; reduced: boolean }) {
+function Incident({ onDone, onSecured, reduced }: { onDone: (completed: boolean) => void; onSecured: (s: boolean) => void; reduced: boolean }) {
   const { t } = useApp();
   const [step, setStep] = useState(0);
   const total = LOG.length + 2;
@@ -379,6 +410,9 @@ function Incident({ onDone, reduced }: { onDone: (completed: boolean) => void; r
   }, [step, total, reduced, onDone]);
 
   const secured = step >= total - 1;
+  useEffect(() => {
+    onSecured(secured);
+  }, [secured, onSecured]);
   return (
     <div className="w-inc" data-secured={secured} role="alertdialog" aria-label="Cyber incident simulation">
       <p className="w-inc__sim">SIMULATION</p>
@@ -513,6 +547,7 @@ function DevHud({ active, scene }: { active: DistrictId; scene: string }) {
 /* ------------------------------------------------------------------ */
 
 type Props = {
+  onGo: (id: DistrictId) => void;
   active: DistrictId;
   scene: string;
   party: number;
@@ -522,7 +557,7 @@ type Props = {
   reduced: boolean;
 };
 
-export function Playground({ active, scene, party, dev, setDev, launchParty, reduced }: Props) {
+export function Playground({ onGo, active, scene, party, dev, setDev, launchParty, reduced }: Props) {
   const { t } = useApp();
   const l = t.world.lab;
   const [open, setOpen] = useState(false);
@@ -530,6 +565,11 @@ export function Playground({ active, scene, party, dev, setDev, launchParty, red
   const [term, setTerm] = useState(false);
   const [incident, setIncident] = useState(false);
   const [rain, setRain] = useState(false);
+  const [room, setRoom] = useState<RoomId | null>(null);
+  const [secured, setSecured] = useState(false);
+  const [deploying, setDeploying] = useState(false);
+  const coolUntil = useRef(0);
+  const busy = incident || rain || deploying;
   const [got, setGot] = useState<AchId[]>([]);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const visited = useRef(new Set<string>());
@@ -616,22 +656,52 @@ export function Playground({ active, scene, party, dev, setDev, launchParty, red
     };
   }, [open]);
 
+  // world events never overlap, and a short cooldown follows each one
+  const canStart = () => {
+    if (busy || performance.now() < coolUntil.current) {
+      setToast({ id: Date.now(), text: l.rooms.busy });
+      return false;
+    }
+    return true;
+  };
+  const cool = () => {
+    coolUntil.current = performance.now() + 4000;
+  };
   const startIncident = () => {
+    if (!canStart()) return;
     setOpen(false);
     setTerm(false);
+    setSecured(false);
+    setRoom("server"); // the camera walks into the server room
     setIncident(true);
   };
   const endIncident = useCallback(
     (completed: boolean) => {
       setIncident(false);
+      setSecured(false);
+      cool();
       if (completed) unlock("defender");
     },
     [unlock],
   );
-  const endRain = useCallback(() => setRain(false), []);
+  const endRain = useCallback(() => {
+    setRain(false);
+    cool();
+  }, []);
+  const onDeploy = useCallback((running: boolean) => {
+    setDeploying(running);
+    if (!running) cool();
+  }, []);
+  const enterRoom = (r: RoomId) => {
+    setOpen(false);
+    setTerm(false);
+    setRoom(r);
+  };
 
   const onAction = (a: Action) => {
-    if (a === "matrix") {
+    if (a.startsWith("room:")) enterRoom(a.slice(5) as RoomId);
+    else if (a === "matrix") {
+      if (!canStart()) return;
       setTerm(false);
       if (!reduced) setRain(true);
     } else if (a === "incident") startIncident();
@@ -641,6 +711,8 @@ export function Playground({ active, scene, party, dev, setDev, launchParty, red
       setOpen(true);
     } else if (a === "dev") setDev((d) => !d);
     else if (a === "party") {
+      if (!canStart()) return;
+      cool();
       setTerm(false);
       launchParty();
     }
@@ -670,6 +742,22 @@ export function Playground({ active, scene, party, dev, setDev, launchParty, red
           <div className="w-env__panel w-lab__panel" ref={sheet} role="group" aria-label={l.title} style={{ top: at.top, right: at.right }}>
             {view === "menu" && (
               <>
+                <p className="w-env__label">{l.rooms.title}</p>
+                <div className="w-lab__rooms">
+                  {(
+                    [
+                      ["desk", Monitor],
+                      ["server", Server],
+                      ["rpl", GraduationCap],
+                      ["ai", Cpu],
+                    ] as const
+                  ).map(([id, I]) => (
+                    <button key={id} onClick={() => enterRoom(id)}>
+                      <span style={{ backgroundImage: `url(/world/room-${id}-960.webp)` }} aria-hidden />
+                      <I size={14} aria-hidden /> {l.rooms.names[id]}
+                    </button>
+                  ))}
+                </div>
                 <p className="w-env__label">{l.title}</p>
                 <div className="w-lab__grid">
                   <button onClick={openTerm}>
@@ -742,8 +830,26 @@ export function Playground({ active, scene, party, dev, setDev, launchParty, red
       {root &&
         createPortal(
           <>
+            {room && (
+              <RoomView
+                room={room}
+                setRoom={setRoom}
+                onClose={() => setRoom(null)}
+                mode={incident ? (secured ? "secured" : "alarm") : "idle"}
+                reduced={reduced}
+                onGo={(id) => {
+                  setRoom(null);
+                  onGo(id);
+                }}
+                onTerminal={openTerm}
+                onIncident={startIncident}
+                eventBusy={busy}
+                setEvent={onDeploy}
+              >
+                {incident && <Incident onDone={endIncident} onSecured={setSecured} reduced={reduced} />}
+              </RoomView>
+            )}
             {term && <TerminalDialog onClose={() => setTerm(false)} onAction={onAction} />}
-            {incident && <Incident onDone={endIncident} reduced={reduced} />}
             {rain && <CodeRain onDone={endRain} />}
           </>,
           root,

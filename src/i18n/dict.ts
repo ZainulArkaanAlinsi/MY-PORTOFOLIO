@@ -64,6 +64,11 @@ export interface AppDict {
       ach: Record<'explorer' | 'hunter' | 'debugger' | 'defender' | 'secret', { name: string; desc: string }>;
       play: { intro: string; start: string; tap: string; right: string; wrong: string; next: string; done: string; score: string; again: string; explain: string[] };
       skip: string;
+      rooms: {
+        open: string; title: string; goto: string; names: Record<'desk' | 'server' | 'rpl' | 'ai', string>; blurbs: Record<'desk' | 'server' | 'rpl' | 'ai', string>;
+        repos: string; deploy: string; deploying: string; deployed: string; steps: string[];
+        assistant: string; waking: string; hello: string; qs: string[]; as: string[]; busy: string;
+      };
     };
     guide: { next: string; facts: string[]; lines: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string[]> };
     music: { title: string; placeholder: string; play: string; invalid: string; hint: string; cta: string; nudge: string; steps: string[]; playing: string; change: string };
@@ -229,6 +234,17 @@ const en: AppDict = {
       ach: { explorer: { name: 'World Explorer', desc: 'Visit all five buildings' }, hunter: { name: 'Code Hunter', desc: 'Open the secret terminal' }, debugger: { name: 'Debugging Master', desc: 'Find 3 of 4 bugs on the first try' }, defender: { name: 'System Defender', desc: 'See the cyber incident through' }, secret: { name: 'Secret Finder', desc: 'Launch the fireworks' } },
       play: { intro: 'Each snippet has one buggy line. Tap it. Four rounds, no timer.', start: 'Start', tap: 'Tap the line with the bug', right: 'Bug found!', wrong: 'Not this one, try again', next: 'Next', done: 'Done!', score: 'First-try finds', again: 'Play again', explain: ['Off by one: i <= arr.length reads past the end; use i < arr.length.', '= assigns instead of comparing; use === null (or is_null).', 'http.get returns a Future; without await, res is not the response yet.', 'Gluing input into SQL allows injection; use a bound parameter.'] },
       skip: 'Skip',
+      rooms: {
+        open: 'Rooms', title: 'Developer rooms', goto: 'Open',
+        names: { desk: 'Workspace', server: 'Server Room', rpl: 'RPL Lab', ai: 'AI Zone' },
+        blurbs: { desk: 'Where the code gets written. Three screens, one keyboard, too much coffee.', server: 'Where the apps live. Every project below is a real repository.', rpl: 'My classroom: Software and Game Development at SMK IDN Bogor.', ai: 'Ask the island assistant. It only knows what is true about me.' },
+        repos: 'Repositories', deploy: 'Run a deploy (simulation)', deploying: 'Deploying…', deployed: 'Deployed. This was a simulation: nothing was really pushed.',
+        steps: ['git push origin main', 'Install dependencies', 'Lint and type check', 'Run tests', 'Build', 'Ship to production', 'Health check'],
+        assistant: 'Island assistant', waking: 'Waking up the assistant…', hello: 'Hi! I am the island assistant. Pick a question.',
+        qs: ['Who is Zainul?', 'Best project?', 'What is his stack?', 'Is he available?', 'How do I reach him?'],
+        as: ['Zainul Arkaan Al Insi, a full-stack and mobile developer from Bekasi. He studies Software and Game Development at SMK IDN Bogor and interns at PT Sidik.', 'SIDIK Calibration (CertiCal): a Laravel + Filament API and a Flutter app for an accredited calibration lab. It records calibrations, computes measurement uncertainty and issues QR-verified certificates.', 'Flutter and Dart for mobile. Next.js, React and TypeScript for the web. Laravel, PHP and MySQL on the server, plus Firebase for realtime apps.', 'Yes: he is open to internships and freelance work.', 'Email is the fastest. LinkedIn and GitHub work too, and the CV is one tap away in Contact.'],
+        busy: 'Something is already running. Try again in a moment.',
+      },
     },
     party: 'You found the secret! Enjoy the fireworks 🎆', guide: { next: 'Next message', facts: ['Fun fact: I speak Indonesian, Arabic and English.', 'I study Software and Game Development at SMK IDN Bogor.', 'Right now I intern at PT Sidik, building CertiCal.', "I've taught HTML, CSS and JavaScript to junior-high students.", 'Psst… type my name (z-a-i-n-u-l) or tap the tower three times.'], lines: {
       about: ['Hi! I am Zainul. Welcome to my island.', 'I study software and game development, and I like shipping real things.', 'Tap me and I will tell you more.'],
@@ -400,6 +416,17 @@ const id: AppDict = {
       ach: { explorer: { name: 'Penjelajah Dunia', desc: 'Kunjungi kelima bangunan' }, hunter: { name: 'Pemburu Kode', desc: 'Buka terminal rahasia' }, debugger: { name: 'Master Debugging', desc: 'Temukan 3 dari 4 bug pada tebakan pertama' }, defender: { name: 'Penjaga Sistem', desc: 'Ikuti insiden siber sampai selesai' }, secret: { name: 'Penemu Rahasia', desc: 'Nyalakan kembang api' } },
       play: { intro: 'Setiap potongan kode punya satu baris yang salah. Ketuk barisnya. Empat ronde, tanpa batas waktu.', start: 'Mulai', tap: 'Ketuk baris yang ada bug-nya', right: 'Bug ketemu!', wrong: 'Bukan yang ini, coba lagi', next: 'Lanjut', done: 'Selesai!', score: 'Ketemu di tebakan pertama', again: 'Main lagi', explain: ['Off by one: i <= arr.length membaca melewati akhir array; pakai i < arr.length.', '= mengisi nilai, bukan membandingkan; pakai === null (atau is_null).', 'http.get mengembalikan Future; tanpa await, res belum berisi respons.', 'Menyambung input langsung ke SQL membuka celah injection; pakai parameter.'] },
       skip: 'Lewati',
+      rooms: {
+        open: 'Ruangan', title: 'Ruangan developer', goto: 'Buka',
+        names: { desk: 'Meja Kerja', server: 'Ruang Server', rpl: 'Lab RPL', ai: 'Zona AI' },
+        blurbs: { desk: 'Tempat kode ditulis. Tiga layar, satu keyboard, kopi kebanyakan.', server: 'Tempat aplikasinya tinggal. Semua proyek di bawah ini repo asli.', rpl: 'Kelasku: jurusan PPLG di SMK IDN Bogor.', ai: 'Tanya asisten pulau. Dia cuma tahu hal yang benar tentang aku.' },
+        repos: 'Repositori', deploy: 'Jalankan deploy (simulasi)', deploying: 'Sedang deploy…', deployed: 'Selesai. Ini cuma simulasi: tidak ada yang benar-benar dikirim.',
+        steps: ['git push origin main', 'Pasang dependency', 'Lint dan cek tipe', 'Jalankan tes', 'Build', 'Kirim ke production', 'Cek kesehatan'],
+        assistant: 'Asisten pulau', waking: 'Membangunkan asisten…', hello: 'Halo! Aku asisten pulau. Pilih pertanyaan.',
+        qs: ['Zainul itu siapa?', 'Proyek terbaiknya?', 'Stack-nya apa?', 'Lagi terima kerjaan?', 'Gimana menghubunginya?'],
+        as: ['Zainul Arkaan Al Insi, developer full-stack dan mobile dari Bekasi. Sekolah di SMK IDN Bogor jurusan PPLG dan magang di PT Sidik.', 'SIDIK Calibration (CertiCal): API Laravel + Filament dan aplikasi Flutter untuk lab kalibrasi terakreditasi. Mencatat kalibrasi, menghitung ketidakpastian, dan menerbitkan sertifikat ber-QR.', 'Flutter dan Dart untuk mobile. Next.js, React, dan TypeScript untuk web. Laravel, PHP, dan MySQL di server, plus Firebase untuk aplikasi realtime.', 'Iya: terbuka untuk magang dan freelance.', 'Paling cepat lewat email. LinkedIn dan GitHub juga bisa, dan CV tinggal satu ketukan di Kontak.'],
+        busy: 'Ada yang sedang berjalan. Coba lagi sebentar lagi.',
+      },
     },
     party: 'Kamu nemu rahasianya! Selamat menikmati kembang api 🎆', guide: { next: 'Pesan berikutnya', facts: ['Fakta seru: aku bisa bahasa Indonesia, Arab, dan Inggris.', 'Aku sekolah di SMK IDN Bogor, jurusan PPLG.', 'Sekarang aku magang di PT Sidik, bikin CertiCal.', 'Aku pernah ngajar HTML, CSS, dan JavaScript ke anak SMP.', 'Psst… ketik namaku (z-a-i-n-u-l) atau ketuk menaranya tiga kali.'], lines: {
       about: ['Halo! Aku Zainul. Selamat datang di pulauku.', 'Aku belajar pengembangan software dan game, dan suka bikin karya yang benar-benar dipakai.', 'Ketuk aku, nanti kuceritakan lagi.'],
@@ -571,6 +598,17 @@ const ar: AppDict = {
       ach: { explorer: { name: 'مستكشف العالم', desc: 'زر المباني الخمسة' }, hunter: { name: 'صائد الأكواد', desc: 'افتح الطرفية السرية' }, debugger: { name: 'خبير تصحيح الأخطاء', desc: 'اعثر على 3 من 4 أخطاء من المحاولة الأولى' }, defender: { name: 'حامي النظام', desc: 'تابع الحادث السيبراني حتى النهاية' }, secret: { name: 'مكتشف الأسرار', desc: 'أطلق الألعاب النارية' } },
       play: { intro: 'في كل مقطع سطر واحد فيه خطأ. انقر عليه. أربع جولات بلا مؤقت.', start: 'ابدأ', tap: 'انقر على السطر الذي فيه الخطأ', right: 'وجدت الخطأ!', wrong: 'ليس هذا، حاول مرة أخرى', next: 'التالي', done: 'انتهيت!', score: 'من المحاولة الأولى', again: 'العب مرة أخرى', explain: ['خطأ بفارق واحد: i <= arr.length يقرأ بعد نهاية المصفوفة؛ استخدم i < arr.length.', '= يُسند القيمة ولا يقارن؛ استخدم === null أو is_null.', 'http.get يعيد Future؛ دون await لا يكون res هو الاستجابة بعد.', 'دمج المدخلات في SQL يسمح بالحقن؛ استخدم معاملًا مربوطًا.'] },
       skip: 'تخطي',
+      rooms: {
+        open: 'الغرف', title: 'غرف المطوّر', goto: 'افتح',
+        names: { desk: 'مكان العمل', server: 'غرفة الخوادم', rpl: 'مختبر RPL', ai: 'منطقة الذكاء الاصطناعي' },
+        blurbs: { desk: 'هنا تُكتب الشيفرة. ثلاث شاشات ولوحة مفاتيح وكثير من القهوة.', server: 'هنا تعيش التطبيقات. كل مشروع أدناه مستودع حقيقي.', rpl: 'فصلي: تطوير البرمجيات والألعاب في SMK IDN Bogor.', ai: 'اسأل مساعد الجزيرة. لا يعرف عني إلا ما هو صحيح.' },
+        repos: 'المستودعات', deploy: 'تشغيل نشر (محاكاة)', deploying: 'جارٍ النشر…', deployed: 'تم. كانت هذه محاكاة: لم يُرسل شيء فعلًا.',
+        steps: ['git push origin main', 'تثبيت الحزم', 'الفحص والتحقق من الأنواع', 'تشغيل الاختبارات', 'البناء', 'الإرسال إلى الإنتاج', 'فحص السلامة'],
+        assistant: 'مساعد الجزيرة', waking: 'جارٍ إيقاظ المساعد…', hello: 'مرحبًا! أنا مساعد الجزيرة. اختر سؤالًا.',
+        qs: ['من هو Zainul؟', 'أفضل مشروع؟', 'ما التقنيات التي يستخدمها؟', 'هل هو متاح؟', 'كيف أتواصل معه؟'],
+        as: ['Zainul Arkaan Al Insi، مطوّر ويب وتطبيقات من بيكاسي. يدرس تطوير البرمجيات والألعاب في SMK IDN Bogor ويتدرب في PT Sidik.', 'SIDIK Calibration (CertiCal): واجهة Laravel + Filament وتطبيق Flutter لمختبر معايرة معتمد. يسجّل المعايرات ويحسب عدم اليقين ويصدر شهادات موثقة برمز QR.', 'Flutter وDart للجوال. Next.js وReact وTypeScript للويب. Laravel وPHP وMySQL في الخادم، مع Firebase للتطبيقات اللحظية.', 'نعم: متاح للتدريب والعمل الحر.', 'البريد الإلكتروني أسرع طريقة. LinkedIn وGitHub أيضًا، والسيرة الذاتية في قسم التواصل.'],
+        busy: 'هناك شيء قيد التشغيل. حاول بعد لحظة.',
+      },
     },
     party: 'وجدت السر! استمتع بالألعاب النارية 🎆', guide: { next: 'الرسالة التالية', facts: ['معلومة طريفة: أتحدث الإندونيسية والعربية والإنجليزية.', 'أدرس تطوير البرمجيات والألعاب في SMK IDN Bogor.', 'أتدرب حاليًا في PT Sidik وأبني CertiCal.', 'درّست HTML وCSS وJavaScript لطلاب المرحلة المتوسطة.', 'همسة… اكتب اسمي (z-a-i-n-u-l) أو انقر على البرج ثلاث مرات.'], lines: {
       about: ['مرحباً! أنا زين. أهلاً بك في جزيرتي.', 'أدرس تطوير البرمجيات والألعاب، وأحب بناء أشياء حقيقية.', 'اضغط عليّ لأخبرك المزيد.'],
