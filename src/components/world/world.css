@@ -3368,3 +3368,33 @@ html.dark .w-shelf[data-kind="books"] li:nth-child(2n) { color: #fff; }
   .w-room[data-room="ai"] .w-room__guide { right: 20%; }
   [dir="rtl"] .w-room[data-room="ai"] .w-room__guide { right: auto; left: 20%; }
 }
+
+/* ---------- clickable things: own layer, always on top, same geometry as the photo ---------- */
+.w-room__dots {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.78dvh);
+  height: max(56.25vw, 100dvh);
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: w-walk-dots 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+@keyframes w-walk-dots {
+  from { transform: scale(1.14); opacity: 0; }
+  to { transform: scale(1.02); opacity: 1; }
+}
+.w-room__dots .w-thing { pointer-events: auto; }
+@media (max-width: 639px) { .w-room__dots { display: none; } }
+@media (prefers-reduced-motion: reduce) { .w-room__dots { animation: none; transform: scale(1.02); } }
+
+/* the photos are not mirrored, so on desktop the card and guide follow the photo, not the text direction */
+@media (min-width: 640px) {
+  .w-room .w-room__card, [dir="rtl"] .w-room .w-room__card { left: 20px; right: auto; }
+  .w-room[data-room="rpl"] .w-room__card, [dir="rtl"] .w-room[data-room="rpl"] .w-room__card { left: auto; right: 20px; }
+  .w-room .w-room__guide, [dir="rtl"] .w-room .w-room__guide { left: auto; right: 6%; }
+  .w-room[data-room="desk"] .w-room__guide, [dir="rtl"] .w-room[data-room="desk"] .w-room__guide { left: auto; right: 0.5%; }
+  .w-room[data-room="ai"] .w-room__guide, [dir="rtl"] .w-room[data-room="ai"] .w-room__guide { left: auto; right: 20%; }
+  .w-room[data-room="rpl"] .w-room__guide, [dir="rtl"] .w-room[data-room="rpl"] .w-room__guide { right: auto; left: 24%; }
+}

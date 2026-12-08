@@ -437,12 +437,12 @@ const THINGS: Partial<Record<RoomId, { id: Thing; x: number; y: number }[]>> = {
   ],
   rpl: [
     { id: "board", x: 45, y: 45 },
-    { id: "books", x: 10, y: 87 },
+    { id: "books", x: 15, y: 87 },
     { id: "certs", x: 20, y: 61 },
   ],
   server: [
     { id: "stack", x: 50, y: 26 },
-    { id: "repos", x: 11, y: 24 },
+    { id: "repos", x: 16, y: 24 },
     { id: "deploy", x: 63.5, y: 67 },
     { id: "drill", x: 72, y: 80.5 },
   ],
@@ -747,17 +747,6 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
           <img src={`/world/room-${room}-1920.webp`} alt="" width={1920} height={1080} decoding="async" draggable={false} />
         </picture>
         <RoomFx room={room} fx={fx} reduced={reduced} />
-        {things.map((x) => {
-          const I = THING_ICON[x.id];
-          return (
-            <button key={x.id} className="w-thing" style={{ left: `${x.x}%`, top: `${x.y}%` }} onClick={() => use(x.id)} aria-pressed={x.id === "lamp" ? !lampOff : undefined}>
-              <span className="w-thing__ring" aria-hidden />
-              <span className="w-thing__label">
-                <I size={13} aria-hidden /> {th[x.id]}
-              </span>
-            </button>
-          );
-        })}
       </div>
       <div className="w-room__shade" aria-hidden />
 
@@ -865,6 +854,23 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
         </section>
       )}
       {mode === "idle" && <RoomGuide room={room} reduced={reduced} />}
+      {/* clickable things sit in their own layer above the card and the guide, matched to the photo */}
+      {things.length > 0 && (
+        <div className="w-room__dots" key={`d-${room}`}>
+          {things.map((x) => {
+            const I = THING_ICON[x.id];
+            return (
+              <button key={x.id} className="w-thing" style={{ left: `${x.x}%`, top: `${x.y}%` }} onClick={() => use(x.id)} aria-pressed={x.id === "lamp" ? !lampOff : undefined}>
+                <span className="w-thing__ring" aria-hidden />
+                <span className="w-thing__label">
+                  <I size={13} aria-hidden /> {th[x.id]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {win && <ThingWindow id={win} onClose={() => setWin(null)} onGo={onGo} />}
       {quip.n > 0 && (
         <p className="w-toast w-room__quip" key={quip.n} role="status">
