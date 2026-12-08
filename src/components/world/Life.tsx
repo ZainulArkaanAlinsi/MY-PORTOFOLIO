@@ -36,6 +36,19 @@ export function sceneFor(time: TimeMode, sky: Sky): Scene {
   return time;
 }
 
+
+// lamps and lit windows in the night render, so they can glow and flicker a little
+const LIGHTS: { x: number; y: number; s: number }[] = [
+  { x: 19.3, y: 55.2, s: 1 },
+  { x: 27.3, y: 70, s: 1 },
+  { x: 38.9, y: 68.5, s: 1 },
+  { x: 60.4, y: 77.4, s: 1 },
+  { x: 61.5, y: 83.3, s: 1 },
+  { x: 37.7, y: 43, s: 2.4 },
+  { x: 57.8, y: 55.2, s: 2.6 },
+  { x: 66.7, y: 71.3, s: 2.8 },
+];
+
 /** Light motion on top of the render: a bird now and then (rain lives in Atmosphere).
  *  The water, light and wet ground themselves are in the pre-rendered images. */
 export default function WorldLife({ time, sky }: { time: TimeMode; sky: Sky }) {
@@ -59,6 +72,12 @@ export default function WorldLife({ time, sky }: { time: TimeMode; sky: Sky }) {
         <g className="wl-bird">{bird}</g>
         <g className="wl-bird wl-bird--1">{bird}</g>
       </svg>
+      <div className="wl-lights">
+        {LIGHTS.map((l, i) => (
+          <i key={i} style={{ left: `${l.x}%`, top: `${l.y}%`, ["--s" as string]: l.s, animationDelay: `${i * 0.35}s, ${(i * 1.7) % 5}s` }} />
+        ))}
+        <b className="wl-beacon" />
+      </div>
     </div>
   );
 }

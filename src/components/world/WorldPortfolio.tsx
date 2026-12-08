@@ -8,6 +8,8 @@ import { profile } from "@/data/portfolio";
 import { WORLD_ASPECT, hotspots, landmark, type DistrictId, interiors } from "@/data/world";
 import { AboutPanel, ContactPanel, HomePanel, JourneyPanel, SkillsPanel, WorkPanel } from "./Panels";
 import ExperienceSwitch from "@/components/ExperienceSwitch";
+import { Ambience } from "./Ambience";
+import type { RoomId } from "./Rooms";
 import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Scene, type Sky, type TimeMode } from "./Life";
 import { SeaMotion } from "./SeaMotion";
 import { DevOverlay, Playground } from "./Playground";
@@ -87,6 +89,7 @@ export default function WorldPortfolio() {
   const [active, setActive] = useState<DistrictId>("home");
   const [box, setBox] = useState<Box | null>(null);
   const [timePick, setTimePick] = useState<TimeMode | "auto">("auto");
+  const [room, setRoom] = useState<RoomId | null>(null);
   const [clockTime, setClockTime] = useState<TimeMode>("day");
   const [sky, setSky] = useState<Sky>("clear");
   const [intro, setIntro] = useState<"pre" | "play" | "done">("pre");
@@ -368,7 +371,9 @@ export default function WorldPortfolio() {
             setDev={setDev}
             launchParty={() => setParty((n) => n + 1)}
             reduced={reduced}
+            onRoom={setRoom}
           />
+          <Ambience scene={scene} time={time} sky={sky} room={room} />
           <EnvPanel time={time} autoOn={timePick === "auto"} sky={sky} setTime={setTimePick} setSky={setSky} />
 
           {active === "home" && intro === "done" && <p className="w-hint">{t.world.explore}</p>}

@@ -187,7 +187,7 @@ function CaseStudy({ i, go }: { i: number; go: (i: number | null) => void }) {
   return (
     <article className="w-case" key={i}>
       <button className="w-back" onClick={() => go(null)}>
-        ← {t.world.back}
+        <span className="w-arr" aria-hidden>←</span> {t.world.back}
       </button>
       {p.image && (
         // Pre-sized WebP covers in /public/covers; no optimiser needed.

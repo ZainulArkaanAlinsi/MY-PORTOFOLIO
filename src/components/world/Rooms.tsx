@@ -5,6 +5,7 @@ import { Bot, Check, Cpu, GraduationCap, Loader2, Monitor, Rocket, Server, Shiel
 import { education, featuredProjects, skillGroups } from "@/data/portfolio";
 import type { DistrictId } from "@/data/world";
 import { useApp } from "@/i18n/provider";
+import { Avatar3D } from "./Avatar3D";
 
 // Developer rooms on the island: photo interiors brought to life with light
 // that moves (server LEDs, a live wall graph, screen glow, a turning hologram,
@@ -379,7 +380,7 @@ function Assistant({ onGo, awake }: { onGo: (id: DistrictId) => void; awake: boo
             <p>{m.text}</p>
             {m.who === "ai" && m.q !== undefined && links[m.q] && (
               <button className="w-ai__go" onClick={() => onGo(links[m.q!]!)}>
-                {r.goto} {t.nav[links[m.q] as keyof typeof t.nav]} →
+                {r.goto} {t.nav[links[m.q] as keyof typeof t.nav]} <span className="w-arr" aria-hidden>→</span>
               </button>
             )}
           </div>
@@ -420,6 +421,40 @@ type Props = {
   children?: React.ReactNode;
 };
 
+/** The guide walks into the room too and says a line or two about it. */
+function RoomGuide({ room, reduced }: { room: RoomId; reduced: boolean }) {
+  const { t } = useApp();
+  const lines = t.world.guide.rooms[room];
+  const [at, setAt] = useState({ room, line: 0, hop: 0 });
+  if (at.room !== room) setAt({ room, line: 0, hop: at.hop });
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (reduced || gone) return;
+    const id = window.setInterval(() => !document.hidden && setAt((a) => ({ ...a, line: (a.line + 1) % lines.length })), 6000);
+    return () => window.clearInterval(id);
+  }, [reduced, gone, lines.length]);
+  if (gone) return null;
+  const line = lines[at.line % lines.length];
+  return (
+    <div className="w-room__guide">
+      <div className="w-guide__bubble" role="status">
+        <p key={`${room}-${at.line}`}>{line}</p>
+        <button onClick={() => setGone(true)} aria-label={t.world.close}>
+          <X size={12} aria-hidden />
+        </button>
+      </div>
+      <button
+        className="w-guide__body"
+        aria-label={t.world.guide.next}
+        onClick={() => setAt((a) => ({ ...a, line: (a.line + 1) % lines.length, hop: a.hop + 1 }))}
+      >
+        <Avatar3D walking={false} dir={-1} hop={at.hop} talk={line} still={reduced} />
+        <span className="w-guide__shadow" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
 export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTerminal, onIncident, eventBusy, setEvent, children }: Props) {
   const { t } = useApp();
   const r = t.world.lab.rooms;
@@ -450,8 +485,19 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
   };
   const edu = education[0];
 
+  // on phones the guide stands on top of the info card, so track its height
+  const shell = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = shell.current;
+    const card = el?.querySelector<HTMLElement>(".w-room__card");
+    if (!el || !card) return;
+    const ro = new ResizeObserver(() => el.style.setProperty("--card-h", `${card.offsetHeight}px`));
+    ro.observe(card);
+    return () => ro.disconnect();
+  }, [room, mode]);
+
   return (
-    <div className="w-room" data-room={room} data-mode={mode} role="dialog" aria-modal="true" aria-label={r.names[room]}>
+    <div className="w-room" ref={shell} data-room={room} data-mode={mode} role="dialog" aria-modal="true" aria-label={r.names[room]}>
       <div className="w-room__frame" key={`f-${room}`}>
         <picture>
           <source
@@ -503,7 +549,7 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
                   <Terminal size={15} aria-hidden /> {t.world.lab.terminal}
                 </button>
                 <button className="w-btn w-btn--ghost" onClick={() => onGo("skills")}>
-                  {r.goto} {t.nav.skills} →
+                  {r.goto} {t.nav.skills} <span className="w-arr" aria-hidden>→</span>
                 </button>
               </div>
             </>
@@ -540,7 +586,7 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
               <p className="w-p">{t.edu.description}</p>
               <div className="w-room__acts">
                 <button className="w-btn" onClick={() => onGo("journey")}>
-                  {r.goto} {t.nav.journey} →
+                  {r.goto} {t.nav.journey} <span className="w-arr" aria-hidden>→</span>
                 </button>
               </div>
             </>
@@ -556,6 +602,7 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
           )}
         </section>
       )}
+      {mode === "idle" && <RoomGuide room={room} reduced={reduced} />}
       {children}
     </div>
   );

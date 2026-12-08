@@ -64,19 +64,20 @@ export interface AppDict {
       ach: Record<'explorer' | 'hunter' | 'debugger' | 'defender' | 'secret', { name: string; desc: string }>;
       play: { intro: string; start: string; tap: string; right: string; wrong: string; next: string; done: string; score: string; again: string; explain: string[] };
       skip: string;
+      stack: { name: string; hint: string; intro: string; q: string; right: string; wrong: string; used: string };
       rooms: {
         open: string; title: string; goto: string; names: Record<'desk' | 'server' | 'rpl' | 'ai', string>; blurbs: Record<'desk' | 'server' | 'rpl' | 'ai', string>;
         repos: string; deploy: string; deploying: string; deployed: string; steps: string[];
         assistant: string; waking: string; hello: string; qs: string[]; as: string[]; busy: string;
       };
     };
-    guide: { next: string; facts: string[]; lines: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string[]> };
+    guide: { next: string; facts: string[]; rooms: Record<'desk' | 'server' | 'rpl' | 'ai', string[]>; lines: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string[]> };
     music: { title: string; placeholder: string; play: string; invalid: string; hint: string; cta: string; nudge: string; steps: string[]; playing: string; change: string };
     env: {
       title: string; time: string; weather: string; auto: string;
       times: { morning: string; day: string; golden: string; dusk: string; night: string };
       skies: { clear: string; cloudy: string; rain: string; after: string };
-      note: string;
+      note: string; sound: string; soundHint: string; photo: string; photoDone: string;
     };
   };
 }
@@ -233,6 +234,7 @@ const en: AppDict = {
       achievements: 'Achievements', locked: 'Locked', unlocked: 'Achievement unlocked', note: 'Just for fun: everything here is a simulation and nothing real runs.', close: 'Close',
       ach: { explorer: { name: 'World Explorer', desc: 'Visit all five buildings' }, hunter: { name: 'Code Hunter', desc: 'Open the secret terminal' }, debugger: { name: 'Debugging Master', desc: 'Find 3 of 4 bugs on the first try' }, defender: { name: 'System Defender', desc: 'See the cyber incident through' }, secret: { name: 'Secret Finder', desc: 'Launch the fireworks' } },
       play: { intro: 'Each snippet has one buggy line. Tap it. Four rounds, no timer.', start: 'Start', tap: 'Tap the line with the bug', right: 'Bug found!', wrong: 'Not this one, try again', next: 'Next', done: 'Done!', score: 'First-try finds', again: 'Play again', explain: ['Off by one: i <= arr.length reads past the end; use i < arr.length.', '= assigns instead of comparing; use === null (or is_null).', 'http.get returns a Future; without await, res is not the response yet.', 'Gluing input into SQL allows injection; use a bound parameter.'] },
+      stack: { name: 'Guess the Stack', hint: '5 × snippet', intro: 'Read a short snippet and pick the technology. Each answer shows which of my real projects use it.', q: 'Which technology is this?', right: 'Correct!', wrong: 'Not quite. It is', used: 'Used in' },
       skip: 'Skip',
       rooms: {
         open: 'Rooms', title: 'Developer rooms', goto: 'Open',
@@ -246,7 +248,7 @@ const en: AppDict = {
         busy: 'Something is already running. Try again in a moment.',
       },
     },
-    party: 'You found the secret! Enjoy the fireworks 🎆', guide: { next: 'Next message', facts: ['Fun fact: I speak Indonesian, Arabic and English.', 'I study Software and Game Development at SMK IDN Bogor.', 'Right now I intern at PT Sidik, building CertiCal.', "I've taught HTML, CSS and JavaScript to junior-high students.", 'Psst… type my name (z-a-i-n-u-l) or tap the tower three times.'], lines: {
+    party: 'You found the secret! Enjoy the fireworks 🎆', guide: { rooms: { desk: ['Welcome to my desk.', 'Three screens: code, docs and the app running.', 'Open the terminal if you want to poke around.'], server: ['This is where my apps live.', 'Every repo on that list is real.', 'Try a deploy. It is only a simulation.'], rpl: ['This is my classroom at SMK IDN Bogor.', 'I learned web, mobile and game development here.'], ai: ['This is the AI zone.', 'Ask the assistant. It only says true things about me.'] }, next: 'Next message', facts: ['Fun fact: I speak Indonesian, Arabic and English.', 'I study Software and Game Development at SMK IDN Bogor.', 'Right now I intern at PT Sidik, building CertiCal.', "I've taught HTML, CSS and JavaScript to junior-high students.", 'Psst… type my name (z-a-i-n-u-l) or tap the tower three times.'], lines: {
       about: ['Hi! I am Zainul. Welcome to my island.', 'I study software and game development, and I like shipping real things.', 'Tap me and I will tell you more.'],
       skills: ['This is my workbench.', 'Flutter for mobile, Next.js and Laravel for web.', 'I also care about testing and clean APIs.'],
       work: ['These are things I built.', 'Open a card to see the story behind it.', 'SIDIK Calibration is the one I am proudest of now.'],
@@ -259,6 +261,7 @@ const en: AppDict = {
       times: { morning: 'Morning', day: 'Day', golden: 'Golden hour', dusk: 'Dusk', night: 'Night' },
       skies: { clear: 'Clear', cloudy: 'Cloudy', rain: 'Light rain', after: 'After rain' },
       note: 'Visual presets, not live weather.',
+      sound: 'Sound', soundHint: 'Waves, rain and room sounds. Off until you turn it on.', photo: 'Save photo', photoDone: 'Photo saved',
     },
   },
 };
@@ -415,6 +418,7 @@ const id: AppDict = {
       achievements: 'Pencapaian', locked: 'Terkunci', unlocked: 'Pencapaian terbuka', note: 'Cuma buat seru-seruan: semua di sini simulasi, tidak ada sistem nyata yang dijalankan.', close: 'Tutup',
       ach: { explorer: { name: 'Penjelajah Dunia', desc: 'Kunjungi kelima bangunan' }, hunter: { name: 'Pemburu Kode', desc: 'Buka terminal rahasia' }, debugger: { name: 'Master Debugging', desc: 'Temukan 3 dari 4 bug pada tebakan pertama' }, defender: { name: 'Penjaga Sistem', desc: 'Ikuti insiden siber sampai selesai' }, secret: { name: 'Penemu Rahasia', desc: 'Nyalakan kembang api' } },
       play: { intro: 'Setiap potongan kode punya satu baris yang salah. Ketuk barisnya. Empat ronde, tanpa batas waktu.', start: 'Mulai', tap: 'Ketuk baris yang ada bug-nya', right: 'Bug ketemu!', wrong: 'Bukan yang ini, coba lagi', next: 'Lanjut', done: 'Selesai!', score: 'Ketemu di tebakan pertama', again: 'Main lagi', explain: ['Off by one: i <= arr.length membaca melewati akhir array; pakai i < arr.length.', '= mengisi nilai, bukan membandingkan; pakai === null (atau is_null).', 'http.get mengembalikan Future; tanpa await, res belum berisi respons.', 'Menyambung input langsung ke SQL membuka celah injection; pakai parameter.'] },
+      stack: { name: 'Tebak Stack', hint: '5 × potongan kode', intro: 'Baca potongan kode singkat, lalu tebak teknologinya. Tiap jawaban menunjukkan proyek asliku yang memakainya.', q: 'Ini teknologi apa?', right: 'Benar!', wrong: 'Kurang tepat. Jawabannya', used: 'Dipakai di' },
       skip: 'Lewati',
       rooms: {
         open: 'Ruangan', title: 'Ruangan developer', goto: 'Buka',
@@ -428,7 +432,7 @@ const id: AppDict = {
         busy: 'Ada yang sedang berjalan. Coba lagi sebentar lagi.',
       },
     },
-    party: 'Kamu nemu rahasianya! Selamat menikmati kembang api 🎆', guide: { next: 'Pesan berikutnya', facts: ['Fakta seru: aku bisa bahasa Indonesia, Arab, dan Inggris.', 'Aku sekolah di SMK IDN Bogor, jurusan PPLG.', 'Sekarang aku magang di PT Sidik, bikin CertiCal.', 'Aku pernah ngajar HTML, CSS, dan JavaScript ke anak SMP.', 'Psst… ketik namaku (z-a-i-n-u-l) atau ketuk menaranya tiga kali.'], lines: {
+    party: 'Kamu nemu rahasianya! Selamat menikmati kembang api 🎆', guide: { rooms: { desk: ['Selamat datang di mejaku.', 'Tiga layar: kode, dokumentasi, dan aplikasinya.', 'Buka terminal kalau mau iseng.'], server: ['Di sini aplikasiku tinggal.', 'Semua repo di daftar itu asli.', 'Coba deploy. Tenang, cuma simulasi.'], rpl: ['Ini kelasku di SMK IDN Bogor.', 'Di sini aku belajar web, mobile, dan game.'], ai: ['Ini zona AI.', 'Tanya asistennya. Dia cuma bilang hal yang benar tentang aku.'] }, next: 'Pesan berikutnya', facts: ['Fakta seru: aku bisa bahasa Indonesia, Arab, dan Inggris.', 'Aku sekolah di SMK IDN Bogor, jurusan PPLG.', 'Sekarang aku magang di PT Sidik, bikin CertiCal.', 'Aku pernah ngajar HTML, CSS, dan JavaScript ke anak SMP.', 'Psst… ketik namaku (z-a-i-n-u-l) atau ketuk menaranya tiga kali.'], lines: {
       about: ['Halo! Aku Zainul. Selamat datang di pulauku.', 'Aku belajar pengembangan software dan game, dan suka bikin karya yang benar-benar dipakai.', 'Ketuk aku, nanti kuceritakan lagi.'],
       skills: ['Ini meja kerjaku.', 'Flutter untuk mobile, Next.js dan Laravel untuk web.', 'Aku juga peduli soal testing dan API yang rapi.'],
       work: ['Ini karya yang sudah kubuat.', 'Buka kartunya untuk lihat ceritanya.', 'SIDIK Calibration yang paling kubanggakan sekarang.'],
@@ -441,6 +445,7 @@ const id: AppDict = {
       times: { morning: 'Pagi', day: 'Siang', golden: 'Sore keemasan', dusk: 'Senja', night: 'Malam' },
       skies: { clear: 'Cerah', cloudy: 'Berawan', rain: 'Hujan ringan', after: 'Usai hujan' },
       note: 'Preset visual, bukan cuaca nyata.',
+      sound: 'Suara', soundHint: 'Ombak, hujan, dan suara ruangan. Mati sampai kamu nyalakan.', photo: 'Simpan foto', photoDone: 'Foto tersimpan',
     },
   },
 };
@@ -597,6 +602,7 @@ const ar: AppDict = {
       achievements: 'الإنجازات', locked: 'مقفل', unlocked: 'تم فتح إنجاز', note: 'للمتعة فقط: كل شيء هنا محاكاة ولا يعمل أي نظام حقيقي.', close: 'إغلاق',
       ach: { explorer: { name: 'مستكشف العالم', desc: 'زر المباني الخمسة' }, hunter: { name: 'صائد الأكواد', desc: 'افتح الطرفية السرية' }, debugger: { name: 'خبير تصحيح الأخطاء', desc: 'اعثر على 3 من 4 أخطاء من المحاولة الأولى' }, defender: { name: 'حامي النظام', desc: 'تابع الحادث السيبراني حتى النهاية' }, secret: { name: 'مكتشف الأسرار', desc: 'أطلق الألعاب النارية' } },
       play: { intro: 'في كل مقطع سطر واحد فيه خطأ. انقر عليه. أربع جولات بلا مؤقت.', start: 'ابدأ', tap: 'انقر على السطر الذي فيه الخطأ', right: 'وجدت الخطأ!', wrong: 'ليس هذا، حاول مرة أخرى', next: 'التالي', done: 'انتهيت!', score: 'من المحاولة الأولى', again: 'العب مرة أخرى', explain: ['خطأ بفارق واحد: i <= arr.length يقرأ بعد نهاية المصفوفة؛ استخدم i < arr.length.', '= يُسند القيمة ولا يقارن؛ استخدم === null أو is_null.', 'http.get يعيد Future؛ دون await لا يكون res هو الاستجابة بعد.', 'دمج المدخلات في SQL يسمح بالحقن؛ استخدم معاملًا مربوطًا.'] },
+      stack: { name: 'خمّن التقنية', hint: '5 × مقتطف', intro: 'اقرأ مقتطفًا قصيرًا واختر التقنية. كل إجابة تُظهر مشاريعي الحقيقية التي تستخدمها.', q: 'ما هذه التقنية؟', right: 'صحيح!', wrong: 'ليس تمامًا. الإجابة', used: 'مستخدمة في' },
       skip: 'تخطي',
       rooms: {
         open: 'الغرف', title: 'غرف المطوّر', goto: 'افتح',
@@ -610,7 +616,7 @@ const ar: AppDict = {
         busy: 'هناك شيء قيد التشغيل. حاول بعد لحظة.',
       },
     },
-    party: 'وجدت السر! استمتع بالألعاب النارية 🎆', guide: { next: 'الرسالة التالية', facts: ['معلومة طريفة: أتحدث الإندونيسية والعربية والإنجليزية.', 'أدرس تطوير البرمجيات والألعاب في SMK IDN Bogor.', 'أتدرب حاليًا في PT Sidik وأبني CertiCal.', 'درّست HTML وCSS وJavaScript لطلاب المرحلة المتوسطة.', 'همسة… اكتب اسمي (z-a-i-n-u-l) أو انقر على البرج ثلاث مرات.'], lines: {
+    party: 'وجدت السر! استمتع بالألعاب النارية 🎆', guide: { rooms: { desk: ['أهلًا بك في مكتبي.', 'ثلاث شاشات: الشيفرة والتوثيق والتطبيق.', 'افتح الطرفية إن أردت الاستكشاف.'], server: ['هنا تعيش تطبيقاتي.', 'كل مستودع في القائمة حقيقي.', 'جرّب النشر. إنه مجرد محاكاة.'], rpl: ['هذا فصلي في SMK IDN Bogor.', 'هنا تعلمت تطوير الويب والجوال والألعاب.'], ai: ['هذه منطقة الذكاء الاصطناعي.', 'اسأل المساعد. لا يقول عني إلا الصحيح.'] }, next: 'الرسالة التالية', facts: ['معلومة طريفة: أتحدث الإندونيسية والعربية والإنجليزية.', 'أدرس تطوير البرمجيات والألعاب في SMK IDN Bogor.', 'أتدرب حاليًا في PT Sidik وأبني CertiCal.', 'درّست HTML وCSS وJavaScript لطلاب المرحلة المتوسطة.', 'همسة… اكتب اسمي (z-a-i-n-u-l) أو انقر على البرج ثلاث مرات.'], lines: {
       about: ['مرحباً! أنا زين. أهلاً بك في جزيرتي.', 'أدرس تطوير البرمجيات والألعاب، وأحب بناء أشياء حقيقية.', 'اضغط عليّ لأخبرك المزيد.'],
       skills: ['هذا مكتب عملي.', 'Flutter للجوال و Next.js و Laravel للويب.', 'وأهتم بالاختبار وواجهات API النظيفة.'],
       work: ['هذه أشياء بنيتها.', 'افتح بطاقة لترى قصتها.', 'أكثر ما أفتخر به الآن SIDIK Calibration.'],
@@ -623,6 +629,7 @@ const ar: AppDict = {
       times: { morning: 'الصباح', day: 'النهار', golden: 'الساعة الذهبية', dusk: 'الغروب', night: 'الليل' },
       skies: { clear: 'صافٍ', cloudy: 'غائم', rain: 'مطر خفيف', after: 'بعد المطر' },
       note: 'إعدادات بصرية، وليست طقسًا حقيقيًا.',
+      sound: 'الصوت', soundHint: 'أمواج ومطر وأصوات الغرف. مغلق حتى تشغّله.', photo: 'حفظ صورة', photoDone: 'تم حفظ الصورة',
     },
   },
 };

@@ -3019,3 +3019,97 @@ html.dark .w-shelf[data-kind="books"] li:nth-child(2n) { color: #fff; }
     animation: none !important;
   }
 }
+
+/* ---------- RTL arrows ---------- */
+.w-arr { display: inline-block; }
+[dir="rtl"] .w-arr { transform: scaleX(-1); }
+
+/* ---------- sound + photo ---------- */
+.w-fx {
+  position: absolute;
+  z-index: 4;
+  top: 118px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+}
+.w-fx__btn[aria-pressed="true"] {
+  border-color: var(--w-accent);
+  background: var(--w-accent);
+  color: #fff;
+}
+[dir="rtl"] .w-fx { right: auto; left: 14px; top: 66px; }
+
+/* ---------- portal (terminal: portal) ---------- */
+.w-portal {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(160, 255, 210, 0.95) 0, rgba(61, 220, 132, 0.55) 18%, rgba(10, 40, 30, 0.85) 46%, #05070a 70%);
+  animation: w-portal 1.5s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+@keyframes w-portal {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); filter: blur(10px); }
+  40% { opacity: 1; transform: scale(1.4) rotate(160deg); filter: blur(0); }
+  100% { opacity: 0; transform: scale(3) rotate(300deg); }
+}
+
+/* ---------- guess the stack ---------- */
+.w-snippet {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #101713;
+  color: #d8e6dc;
+  font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+}
+.w-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.w-choices button {
+  min-height: 44px;
+  border: 1px solid var(--w-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--w-paper) 60%, #fff);
+  color: var(--w-ink);
+  font: 600 13px/1 var(--font-sans);
+  cursor: pointer;
+  transition: transform 0.2s var(--w-ease), border-color 0.2s;
+}
+.w-choices button:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--w-accent); }
+.w-choices button:disabled { cursor: default; }
+.w-choices button[data-state="ok"] { border-color: #2fae6b; background: rgba(61, 220, 132, 0.22); }
+.w-choices button[data-state="no"] { border-color: #f05050; background: rgba(240, 80, 80, 0.16); animation: w-shake 0.3s; }
+
+/* ---------- the guide inside a room ---------- */
+.w-room__guide {
+  position: absolute;
+  z-index: 3;
+  right: 6%;
+  bottom: 2vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: w-guide-in 0.8s var(--w-ease) 0.9s both;
+}
+.w-room__guide .w-guide__body { --h: min(52vh, 440px); }
+.w-room__guide .w-guide__bubble { color: var(--w-ink); }
+[dir="rtl"] .w-room__guide { right: auto; left: 6%; }
+@media (max-width: 639px) {
+  .w-room__guide { bottom: calc(var(--card-h, 0px) + 8px); right: 12px; flex-direction: row-reverse; align-items: flex-start; }
+  [dir="rtl"] .w-room__guide { right: auto; left: 12px; flex-direction: row; }
+  .w-room__guide .w-guide__body { --h: 160px; }
+  .w-room__guide .w-guide__bubble { max-width: 150px; font-size: 11.5px; padding: 8px 24px 8px 10px; }
+  .w-room__guide .w-guide__bubble::after { display: none; }
+  /* compact controls on phones so the island stays visible */
+  .w-fx__btn span { display: none; }
+  .w-fx__btn { padding: 0 12px; }
+}
+
+/* ---------- server room on tall phones: show the racks, not just the corridor ---------- */
+@media (max-aspect-ratio: 4/5) {
+  .w-room[data-room="server"] .w-room__frame { translate: calc(-50% + 0.27 * max(100vw, 177.78dvh)) -50%; }
+}

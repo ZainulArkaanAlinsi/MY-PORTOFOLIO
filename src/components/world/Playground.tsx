@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Bug, Code2, Cpu, FlaskConical, GraduationCap, Grid3x3, Monitor, Server, ShieldAlert, Terminal, Trophy, X } from "lucide-react";
+import { Blocks, Bug, Code2, Cpu, FlaskConical, GraduationCap, Grid3x3, Monitor, Server, ShieldAlert, Terminal, Trophy, X } from "lucide-react";
 import { certifications, experience, featuredProjects, profile, skillGroups } from "@/data/portfolio";
 import { hotspots, landmark, type DistrictId } from "@/data/world";
 import { useApp } from "@/i18n/provider";
@@ -30,7 +30,8 @@ function loadAch(): AchId[] {
 /* ------------------------------------------------------------------ */
 
 type Line = { k: "cmd" | "out" | "err" | "acc" | "dim"; s: string };
-type Action = "matrix" | "incident" | "game" | "dev" | "party" | `room:${RoomId}`;
+type Action = "matrix" | "incident" | "game" | "dev" | "party" | `room:${RoomId}` | `portal:${RoomId}`;
+const ROOM_IDS: RoomId[] = ["desk", "server", "rpl", "ai"];
 
 const HELP: Line[] = [
   { k: "acc", s: "Available commands" },
@@ -41,6 +42,7 @@ const HELP: Line[] = [
   { k: "out", s: "  contact     email, GitHub, LinkedIn, CV" },
   { k: "out", s: "  certs       certificates" },
   { k: "out", s: "  rooms       walk into a room (cd desk|server|lab|ai)" },
+  { k: "out", s: "  portal      teleport to a random room" },
   { k: "out", s: "  ask         talk to the island assistant" },
   { k: "out", s: "  deploy      run a deploy in the server room" },
   { k: "out", s: "  matrix      code rain" },
@@ -124,6 +126,10 @@ function run(raw: string): { lines: Line[]; action?: Action; clear?: boolean } {
     case "ask":
     case "ai":
       return { lines: [{ k: "dim", s: "Waking up the AI zone..." }], action: "room:ai" };
+    case "portal": {
+      const r = ROOM_IDS[Math.floor(Math.random() * ROOM_IDS.length)];
+      return { lines: [{ k: "acc", s: "Opening a portal..." }], action: `portal:${r}` };
+    }
     case "clear":
     case "cls":
       return { lines: [], clear: true };
@@ -382,6 +388,112 @@ function BugGame({ onWin }: { onWin: () => void }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Guess the Stack: example snippets, answers tied to real projects    */
+/* ------------------------------------------------------------------ */
+
+const STACK: { answer: string; options: string[]; lines: string[] }[] = [
+  {
+    answer: "Flutter",
+    options: ["Laravel", "Flutter", "Next.js", "MySQL"],
+    lines: ["class Greeting extends StatelessWidget {", "  @override", "  Widget build(BuildContext context) {", "    return const Padding(padding: EdgeInsets.all(16), child: Text('Hi'));", "  }", "}"],
+  },
+  {
+    answer: "Laravel",
+    options: ["Next.js", "Firebase", "Laravel", "Flutter"],
+    lines: ["Route::get('/rooms', function () {", "    return Room::where('available', true)", "        ->orderBy('price')", "        ->get();", "});"],
+  },
+  {
+    answer: "Next.js",
+    options: ["Next.js", "Laravel", "MySQL", "Firebase"],
+    lines: ["export default async function Page() {", "  const res = await fetch(url, { next: { revalidate: 3600 } });", "  const repos = await res.json();", "  return <RepoList repos={repos} />;", "}"],
+  },
+  {
+    answer: "Firebase",
+    options: ["MySQL", "Flutter", "Laravel", "Firebase"],
+    lines: ['import { addDoc, collection, serverTimestamp } from "firebase/firestore";', "", 'await addDoc(collection(db, "attendance"), {', "  uid: user.uid,", "  at: serverTimestamp(),", "});"],
+  },
+  {
+    answer: "MySQL",
+    options: ["Firebase", "MySQL", "Next.js", "Flutter"],
+    lines: ["SELECT r.name, COUNT(*) AS bookings", "FROM bookings b", "JOIN rooms r ON r.id = b.room_id", "GROUP BY r.name", "ORDER BY bookings DESC;"],
+  },
+];
+
+function StackGame() {
+  const { t } = useApp();
+  const g = t.world.lab.play;
+  const s = t.world.lab.stack;
+  const [round, setRound] = useState(-1);
+  const [pick, setPick] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const r = STACK[round];
+  const choose = (o: string) => {
+    if (pick) return;
+    setPick(o);
+    if (o === r.answer) setScore((n) => n + 1);
+  };
+  const next = () => {
+    setPick(null);
+    setRound(round + 1);
+  };
+  const restart = () => {
+    setScore(0);
+    setPick(null);
+    setRound(0);
+  };
+
+  if (round < 0)
+    return (
+      <div className="w-game">
+        <p className="w-p">{s.intro}</p>
+        <button className="w-btn" onClick={() => setRound(0)}>
+          {g.start}
+        </button>
+      </div>
+    );
+  if (round >= STACK.length)
+    return (
+      <div className="w-game w-game--end">
+        <p className="w-game__big">{g.done}</p>
+        <p className="w-p">
+          {score} / {STACK.length}
+        </p>
+        <button className="w-btn" onClick={restart}>
+          {g.again}
+        </button>
+      </div>
+    );
+  const used = featuredProjects.filter((p) => p.stack.includes(r.answer)).map((p) => p.name);
+  return (
+    <div className="w-game">
+      <p className="w-game__meta">
+        {round + 1} / {STACK.length} · {s.q}
+      </p>
+      <pre className="w-snippet">
+        <code>{r.lines.join("\n")}</code>
+      </pre>
+      <div className="w-choices">
+        {r.options.map((o) => (
+          <button key={o} onClick={() => choose(o)} disabled={!!pick} data-state={pick ? (o === r.answer ? "ok" : o === pick ? "no" : undefined) : undefined}>
+            {o}
+          </button>
+        ))}
+      </div>
+      {pick && (
+        <>
+          <p className="w-game__why">
+            <strong>{pick === r.answer ? s.right : `${s.wrong} ${r.answer}.`}</strong> {s.used}: {used.join(", ")}.
+          </p>
+          <button className="w-btn" onClick={next}>
+            {g.next}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Cyber incident (simulation)                                         */
 /* ------------------------------------------------------------------ */
 
@@ -555,19 +667,21 @@ type Props = {
   setDev: (fn: (d: boolean) => boolean) => void;
   launchParty: () => void;
   reduced: boolean;
+  onRoom?: (room: RoomId | null) => void;
 };
 
-export function Playground({ onGo, active, scene, party, dev, setDev, launchParty, reduced }: Props) {
+export function Playground({ onGo, active, scene, party, dev, setDev, launchParty, reduced, onRoom }: Props) {
   const { t } = useApp();
   const l = t.world.lab;
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState<"menu" | "game" | "ach">("menu");
+  const [view, setView] = useState<"menu" | "game" | "stack" | "ach">("menu");
   const [term, setTerm] = useState(false);
   const [incident, setIncident] = useState(false);
   const [rain, setRain] = useState(false);
   const [room, setRoom] = useState<RoomId | null>(null);
   const [secured, setSecured] = useState(false);
   const [deploying, setDeploying] = useState(false);
+  const [portal, setPortal] = useState(0);
   const coolUntil = useRef(0);
   const busy = incident || rain || deploying;
   const [got, setGot] = useState<AchId[]>([]);
@@ -583,6 +697,16 @@ export function Playground({ onGo, active, scene, party, dev, setDev, launchPart
   useEffect(() => {
     setRoot(box.current?.closest(".world") ?? null);
   }, []);
+
+  useEffect(() => {
+    onRoom?.(room);
+  }, [room, onRoom]);
+
+  useEffect(() => {
+    if (!portal) return;
+    const id = window.setTimeout(() => setPortal(0), 1500);
+    return () => window.clearTimeout(id);
+  }, [portal]);
 
   useEffect(() => {
     gotRef.current = loadAch();
@@ -700,6 +824,11 @@ export function Playground({ onGo, active, scene, party, dev, setDev, launchPart
 
   const onAction = (a: Action) => {
     if (a.startsWith("room:")) enterRoom(a.slice(5) as RoomId);
+    else if (a.startsWith("portal:")) {
+      setTerm(false);
+      setPortal(Date.now());
+      window.setTimeout(() => enterRoom(a.slice(7) as RoomId), reduced ? 0 : 650);
+    }
     else if (a === "matrix") {
       if (!canStart()) return;
       setTerm(false);
@@ -775,7 +904,12 @@ export function Playground({ onGo, active, scene, party, dev, setDev, launchPart
                     <strong>{l.game}</strong>
                     <small>4 × Code</small>
                   </button>
-                  <button onClick={startIncident}>
+                  <button onClick={() => setView("stack")}>
+                    <Blocks size={18} aria-hidden />
+                    <strong>{l.stack.name}</strong>
+                    <small>{l.stack.hint}</small>
+                  </button>
+                  <button className="w-lab__wide" onClick={startIncident}>
                     <ShieldAlert size={18} aria-hidden />
                     <strong>{l.incident}</strong>
                     <small>SIMULATION</small>
@@ -793,7 +927,7 @@ export function Playground({ onGo, active, scene, party, dev, setDev, launchPart
             )}
             {view !== "menu" && (
               <button className="w-back" onClick={() => setView("menu")}>
-                ← {l.title}
+                <span className="w-arr" aria-hidden>←</span> {l.title}
               </button>
             )}
             {view === "game" && (
@@ -802,6 +936,14 @@ export function Playground({ onGo, active, scene, party, dev, setDev, launchPart
                   <Code2 size={14} aria-hidden /> {l.game}
                 </p>
                 <BugGame onWin={() => unlock("debugger")} />
+              </>
+            )}
+            {view === "stack" && (
+              <>
+                <p className="w-env__label">
+                  <Blocks size={14} aria-hidden /> {l.stack.name}
+                </p>
+                <StackGame />
               </>
             )}
             {view === "ach" && (
@@ -851,6 +993,7 @@ export function Playground({ onGo, active, scene, party, dev, setDev, launchPart
             )}
             {term && <TerminalDialog onClose={() => setTerm(false)} onAction={onAction} />}
             {rain && <CodeRain onDone={endRain} />}
+            {portal > 0 && <div className="w-portal" key={portal} aria-hidden />}
           </>,
           root,
         )}
