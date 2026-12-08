@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bot, Check, Cpu, GraduationCap, Loader2, Monitor, Rocket, Server, ShieldAlert, Terminal, X } from "lucide-react";
-import { education, featuredProjects, skillGroups } from "@/data/portfolio";
+import { ArrowUpRight, Award, BookOpen, Bot, Check, Coffee, Cpu, FileText, GraduationCap, Lamp, Layers, Loader2, Mail, Monitor, Presentation, Rocket, Server, ShieldAlert, Terminal, X } from "lucide-react";
+import { education, featuredProjects, profile, skillGroups } from "@/data/portfolio";
+import { chapters } from "@/data/school";
 import type { DistrictId } from "@/data/world";
 import { useApp } from "@/i18n/provider";
 import { Avatar3D } from "./Avatar3D";
@@ -421,6 +422,121 @@ type Props = {
   children?: React.ReactNode;
 };
 
+/* ------------------------------------------------------------------ */
+/* Things in the room you can click                                    */
+/* ------------------------------------------------------------------ */
+
+type Thing = "projects" | "terminal" | "lamp" | "coffee" | "board" | "books" | "certs";
+// spots in percent of the room photo (the frame keeps the photo's 16:9)
+const THINGS: Partial<Record<RoomId, { id: Thing; x: number; y: number }[]>> = {
+  desk: [
+    { id: "projects", x: 50, y: 64 },
+    { id: "terminal", x: 73.5, y: 75 },
+    { id: "lamp", x: 27.2, y: 52.5 },
+    { id: "coffee", x: 81.6, y: 79 },
+  ],
+  rpl: [
+    { id: "board", x: 45, y: 45 },
+    { id: "books", x: 10, y: 87 },
+    { id: "certs", x: 20, y: 61 },
+  ],
+};
+const THING_ICON = { projects: Layers, terminal: Terminal, lamp: Lamp, coffee: Coffee, board: Presentation, books: BookOpen, certs: Award } as const;
+
+const all = (k: "books" | "certificates") => chapters.flatMap((c) => (c.items[k] ?? []).map((name) => ({ name, sem: c.semester, year: c.year })));
+
+/** A small OS-style window that opens over the room. */
+function RoomWindow({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const { t } = useApp();
+  return (
+    <div className="w-win" role="dialog" aria-label={title}>
+      <header>
+        <span className="w-win__dots" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        <strong>{title}</strong>
+        <button onClick={onClose} aria-label={t.world.close}>
+          <X size={15} aria-hidden />
+        </button>
+      </header>
+      <div className="w-win__body">{children}</div>
+    </div>
+  );
+}
+
+function ThingWindow({ id, onClose, onGo }: { id: Thing; onClose: () => void; onGo: (d: DistrictId) => void }) {
+  const { t } = useApp();
+  const th = t.world.lab.rooms.things;
+  const go = (d: DistrictId) => (
+    <button className="w-btn" onClick={() => onGo(d)}>
+      {th.open} {t.nav[d as keyof typeof t.nav]} <span className="w-arr" aria-hidden>→</span>
+    </button>
+  );
+  if (id === "projects")
+    return (
+      <RoomWindow title={`~/projects — ${th.projects}`} onClose={onClose}>
+        <ul className="w-win__list">
+          {featuredProjects.map((p) => (
+            <li key={p.name}>
+              <span>
+                <strong>{p.name}</strong>
+                <small>
+                  {p.category} · {p.year} · {p.stack.join(" · ")}
+                </small>
+              </span>
+              <a href={p.github} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} GitHub`}>
+                <ArrowUpRight size={15} aria-hidden />
+              </a>
+            </li>
+          ))}
+        </ul>
+        {go("work")}
+      </RoomWindow>
+    );
+  if (id === "books" || id === "certs") {
+    const list = all(id === "books" ? "books" : "certificates");
+    return (
+      <RoomWindow title={`${id === "books" ? th.books : th.certs} (${list.length})`} onClose={onClose}>
+        <ul className={id === "books" ? "w-win__books" : "w-win__list"}>
+          {list.map((b) => (
+            <li key={b.name}>
+              {id === "books" && <BookOpen size={18} aria-hidden />}
+              <span>
+                <strong>{b.name}</strong>
+                <small>
+                  {th.semester} {b.sem} · {b.year}
+                </small>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {go("journey")}
+      </RoomWindow>
+    );
+  }
+  // board: the school journey, one row per semester
+  return (
+    <RoomWindow title={th.board} onClose={onClose}>
+      <ol className="w-win__path">
+        {chapters.map((c) => (
+          <li key={c.semester}>
+            <b>{c.semester}</b>
+            <span>
+              <strong>
+                {th.semester} {c.semester} · {c.year}
+              </strong>
+              <small>{Object.values(c.items).flat().slice(0, 3).join(" · ")}</small>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {go("journey")}
+    </RoomWindow>
+  );
+}
+
 /** The guide walks into the room too and says a line or two about it. */
 function RoomGuide({ room, reduced }: { room: RoomId; reduced: boolean }) {
   const { t } = useApp();
@@ -428,6 +544,7 @@ function RoomGuide({ room, reduced }: { room: RoomId; reduced: boolean }) {
   const [at, setAt] = useState({ room, line: 0, hop: 0 });
   if (at.room !== room) setAt({ room, line: 0, hop: at.hop });
   const [gone, setGone] = useState(false);
+  const [card, setCard] = useState(false);
   useEffect(() => {
     if (reduced || gone) return;
     const id = window.setInterval(() => !document.hidden && setAt((a) => ({ ...a, line: (a.line + 1) % lines.length })), 6000);
@@ -437,16 +554,47 @@ function RoomGuide({ room, reduced }: { room: RoomId; reduced: boolean }) {
   const line = lines[at.line % lines.length];
   return (
     <div className="w-room__guide">
-      <div className="w-guide__bubble" role="status">
-        <p key={`${room}-${at.line}`}>{line}</p>
-        <button onClick={() => setGone(true)} aria-label={t.world.close}>
-          <X size={12} aria-hidden />
-        </button>
-      </div>
+      {card ? (
+        <div className="w-guide__bubble w-profile">
+          <strong>{profile.name}</strong>
+          <span>{t.hero.role}</span>
+          <span className="w-profile__open">
+            <i aria-hidden /> {t.world.hud.open} · {t.world.hud.place}
+          </span>
+          <div className="w-profile__acts">
+            <a href={`mailto:${profile.email}`} aria-label="Email">
+              <Mail size={15} aria-hidden />
+            </a>
+            <a href={profile.social.linkedin} target="_blank" rel="noopener noreferrer">
+              in
+            </a>
+            <a href={profile.social.github} target="_blank" rel="noopener noreferrer">
+              GH
+            </a>
+            <a href={profile.cv} target="_blank" rel="noopener noreferrer" aria-label="CV">
+              <FileText size={15} aria-hidden />
+            </a>
+          </div>
+          <button onClick={() => setCard(false)} aria-label={t.world.close}>
+            <X size={12} aria-hidden />
+          </button>
+        </div>
+      ) : (
+        <div className="w-guide__bubble" role="status">
+          <p key={`${room}-${at.line}`}>{line}</p>
+          <button onClick={() => setGone(true)} aria-label={t.world.close}>
+            <X size={12} aria-hidden />
+          </button>
+        </div>
+      )}
       <button
         className="w-guide__body"
-        aria-label={t.world.guide.next}
-        onClick={() => setAt((a) => ({ ...a, line: (a.line + 1) % lines.length, hop: a.hop + 1 }))}
+        aria-label={t.world.lab.rooms.things.profile}
+        aria-expanded={card}
+        onClick={() => {
+          setCard((c) => !c);
+          setAt((a) => ({ ...a, hop: a.hop + 1 }));
+        }}
       >
         <Avatar3D walking={false} dir={-1} hop={at.hop} talk={line} still={reduced} />
         <span className="w-guide__shadow" aria-hidden />
@@ -460,7 +608,19 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
   const r = t.world.lab.rooms;
   const [deploying, setDeploying] = useState(false);
   const [awake, setAwake] = useState(false);
+  const [win, setWin] = useState<Thing | null>(null);
+  const [lampOff, setLampOff] = useState(false);
+  const [quip, setQuip] = useState(0);
+  if (win && !(THINGS[room] ?? []).some((x) => x.id === win)) setWin(null);
   const Icon = ICONS[room];
+  const things = mode === "idle" ? (THINGS[room] ?? []) : [];
+  const th = r.things;
+  const use = (id: Thing) => {
+    if (id === "terminal") onTerminal();
+    else if (id === "lamp") setLampOff((o) => !o);
+    else if (id === "coffee") setQuip((q) => q + 1);
+    else setWin(id);
+  };
 
   // AI awakening: the hologram powers up the first moment you walk in
   useEffect(() => {
@@ -473,10 +633,14 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
   }, [room, reduced]);
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === "Escape" && mode === "idle" && onClose();
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || mode !== "idle") return;
+      if (win) setWin(null);
+      else onClose();
+    };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [onClose, mode]);
+  }, [onClose, mode, win]);
 
   const fx: Fx = mode !== "idle" ? mode : deploying ? "deploy" : room === "ai" && !awake ? "awake" : "idle";
   const onDeploy = (running: boolean) => {
@@ -497,7 +661,7 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
   }, [room, mode]);
 
   return (
-    <div className="w-room" ref={shell} data-room={room} data-mode={mode} role="dialog" aria-modal="true" aria-label={r.names[room]}>
+    <div className="w-room" ref={shell} data-room={room} data-mode={mode} data-lamp={room === "desk" && lampOff ? "off" : undefined} role="dialog" aria-modal="true" aria-label={r.names[room]}>
       <div className="w-room__frame" key={`f-${room}`}>
         <picture>
           <source
@@ -508,6 +672,17 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
           <img src={`/world/room-${room}-1920.webp`} alt="" width={1920} height={1080} decoding="async" draggable={false} />
         </picture>
         <RoomFx room={room} fx={fx} reduced={reduced} />
+        {things.map((x) => {
+          const I = THING_ICON[x.id];
+          return (
+            <button key={x.id} className="w-thing" style={{ left: `${x.x}%`, top: `${x.y}%` }} onClick={() => use(x.id)} aria-pressed={x.id === "lamp" ? !lampOff : undefined}>
+              <span className="w-thing__ring" aria-hidden />
+              <span className="w-thing__label">
+                <I size={13} aria-hidden /> {th[x.id]}
+              </span>
+            </button>
+          );
+        })}
       </div>
       <div className="w-room__shade" aria-hidden />
 
@@ -533,6 +708,18 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
             <Icon size={14} aria-hidden /> {r.names[room]}
           </p>
           <p className="w-room__blurb">{r.blurbs[room]}</p>
+          {things.length > 0 && (
+            <div className="w-room__things">
+              {things.map((x) => {
+                const I = THING_ICON[x.id];
+                return (
+                  <button key={x.id} onClick={() => use(x.id)}>
+                    <I size={13} aria-hidden /> {th[x.id]}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {room === "desk" && (
             <>
@@ -603,6 +790,12 @@ export function RoomView({ room, setRoom, onClose, mode, reduced, onGo, onTermin
         </section>
       )}
       {mode === "idle" && <RoomGuide room={room} reduced={reduced} />}
+      {win && <ThingWindow id={win} onClose={() => setWin(null)} onGo={onGo} />}
+      {quip > 0 && (
+        <p className="w-toast w-room__quip" key={quip} role="status">
+          ☕ {th.coffeeLine}
+        </p>
+      )}
       {children}
     </div>
   );
