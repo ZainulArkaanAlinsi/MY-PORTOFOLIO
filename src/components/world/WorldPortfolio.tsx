@@ -10,6 +10,7 @@ import { AboutPanel, ContactPanel, HomePanel, JourneyPanel, SkillsPanel, WorkPan
 import ExperienceSwitch from "@/components/ExperienceSwitch";
 import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Scene, type Sky, type TimeMode } from "./Life";
 import { SeaMotion } from "./SeaMotion";
+import { DevOverlay, Playground } from "./Playground";
 import { Atmosphere } from "./Atmosphere";
 import { Interiors } from "./Interiors";
 import { MusicPanel } from "./MusicPanel";
@@ -91,6 +92,7 @@ export default function WorldPortfolio() {
   const [intro, setIntro] = useState<"pre" | "play" | "done">("pre");
   const [par, setPar] = useState({ x: 0, y: 0 });
   const [party, setParty] = useState(0);
+  const [dev, setDev] = useState(false);
   const taps = useRef<number[]>([]);
   const canvasRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -263,7 +265,7 @@ export default function WorldPortfolio() {
   const navIds = ["about", "skills", "work", "journey", "contact"] as const;
 
   return (
-    <div className="world" data-intro={intro} data-focus={active !== "home"} data-inside={inside}>
+    <div className="world" data-intro={intro} data-focus={active !== "home"} data-inside={inside} data-dev={dev}>
       <header className="w-header">
         <button className="w-brand" onClick={() => go("home")} aria-label={t.world.overview}>
           {profile.handle}
@@ -310,6 +312,8 @@ export default function WorldPortfolio() {
               {profile.handle}
             </button>
 
+            {dev && <DevOverlay />}
+
             {hotspots.map((h) => (
               <button
                 key={h.id}
@@ -338,6 +342,15 @@ export default function WorldPortfolio() {
           )}
           {active !== "home" && <Guide section={active} still={reduced || hidden} />}
           <MusicPanel />
+          <Playground
+            active={active}
+            scene={scene}
+            party={party}
+            dev={dev}
+            setDev={setDev}
+            launchParty={() => setParty((n) => n + 1)}
+            reduced={reduced}
+          />
           <EnvPanel time={time} autoOn={timePick === "auto"} sky={sky} setTime={setTimePick} setSky={setSky} />
 
           {active === "home" && intro === "done" && <p className="w-hint">{t.world.explore}</p>}

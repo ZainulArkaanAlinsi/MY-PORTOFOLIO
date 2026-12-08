@@ -58,6 +58,13 @@ export interface AppDict {
     cs: { overview: string; outcome: string; built: string; role: string; prev: string; next: string; featured: string; more: string; archive: string; problem: string; features: string; apk: string; cases: ({ problem?: string; features: string[]; apk?: string } | null)[]; usedIn: string; project: string; projects: string; gallery: string; open: string; tips: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string> };
     school: { tab: string; grade: string; semester: string; report: string; total: string; inSemester: string; kinds: Record<'projects' | 'books' | 'teaching' | 'certificates' | 'competitions', string> };
     party: string;
+    lab: {
+      open: string; title: string; terminal: string; terminalHint: string; devmode: string; game: string; incident: string;
+      achievements: string; locked: string; unlocked: string; note: string; close: string;
+      ach: Record<'explorer' | 'hunter' | 'debugger' | 'defender' | 'secret', { name: string; desc: string }>;
+      play: { intro: string; start: string; tap: string; right: string; wrong: string; next: string; done: string; score: string; again: string; explain: string[] };
+      skip: string;
+    };
     guide: { next: string; facts: string[]; lines: Record<'about' | 'skills' | 'work' | 'journey' | 'contact', string[]> };
     music: { title: string; placeholder: string; play: string; invalid: string; hint: string; cta: string; nudge: string; steps: string[]; playing: string; change: string };
     env: {
@@ -216,6 +223,13 @@ const en: AppDict = {
     experience: 'Experience', contactLead: 'Find me here', repo: 'Source on GitHub', tools: 'Tools',
     a11y: { language: 'Language', theme: 'Toggle dark mode' },
     school: { tab: 'School', grade: 'Grade', semester: 'Semester', report: 'Student report', total: 'Across four semesters', inSemester: 'This semester', kinds: { projects: 'Projects', books: 'Books', teaching: 'Teaching', certificates: 'Certificates', competitions: 'Competitions' } },
+    lab: {
+      open: 'Dev Lab', title: 'Developer playground', terminal: 'Terminal', terminalHint: 'Press ` anywhere', devmode: 'Developer mode', game: 'Find the Bug', incident: 'Cyber incident (simulation)',
+      achievements: 'Achievements', locked: 'Locked', unlocked: 'Achievement unlocked', note: 'Just for fun: everything here is a simulation and nothing real runs.', close: 'Close',
+      ach: { explorer: { name: 'World Explorer', desc: 'Visit all five buildings' }, hunter: { name: 'Code Hunter', desc: 'Open the secret terminal' }, debugger: { name: 'Debugging Master', desc: 'Find 3 of 4 bugs on the first try' }, defender: { name: 'System Defender', desc: 'See the cyber incident through' }, secret: { name: 'Secret Finder', desc: 'Launch the fireworks' } },
+      play: { intro: 'Each snippet has one buggy line. Tap it. Four rounds, no timer.', start: 'Start', tap: 'Tap the line with the bug', right: 'Bug found!', wrong: 'Not this one, try again', next: 'Next', done: 'Done!', score: 'First-try finds', again: 'Play again', explain: ['Off by one: i <= arr.length reads past the end; use i < arr.length.', '= assigns instead of comparing; use === null (or is_null).', 'http.get returns a Future; without await, res is not the response yet.', 'Gluing input into SQL allows injection; use a bound parameter.'] },
+      skip: 'Skip',
+    },
     party: 'You found the secret! Enjoy the fireworks 🎆', guide: { next: 'Next message', facts: ['Fun fact: I speak Indonesian, Arabic and English.', 'I study Software and Game Development at SMK IDN Bogor.', 'Right now I intern at PT Sidik, building CertiCal.', "I've taught HTML, CSS and JavaScript to junior-high students.", 'Psst… type my name (z-a-i-n-u-l) or tap the tower three times.'], lines: {
       about: ['Hi! I am Zainul. Welcome to my island.', 'I study software and game development, and I like shipping real things.', 'Tap me and I will tell you more.'],
       skills: ['This is my workbench.', 'Flutter for mobile, Next.js and Laravel for web.', 'I also care about testing and clean APIs.'],
@@ -380,6 +394,13 @@ const id: AppDict = {
     experience: 'Pengalaman', contactLead: 'Temukan saya di sini', repo: 'Kode di GitHub', tools: 'Alat',
     a11y: { language: 'Bahasa', theme: 'Ganti mode gelap' },
     school: { tab: 'Sekolah', grade: 'Kelas', semester: 'Semester', report: 'Rapor siswa', total: 'Selama empat semester', inSemester: 'Semester ini', kinds: { projects: 'Proyek', books: 'Buku', teaching: 'Mengajar', certificates: 'Sertifikat', competitions: 'Lomba' } },
+    lab: {
+      open: 'Dev Lab', title: 'Taman bermain developer', terminal: 'Terminal', terminalHint: 'Tekan ` di mana saja', devmode: 'Mode developer', game: 'Cari Bug', incident: 'Insiden siber (simulasi)',
+      achievements: 'Pencapaian', locked: 'Terkunci', unlocked: 'Pencapaian terbuka', note: 'Cuma buat seru-seruan: semua di sini simulasi, tidak ada sistem nyata yang dijalankan.', close: 'Tutup',
+      ach: { explorer: { name: 'Penjelajah Dunia', desc: 'Kunjungi kelima bangunan' }, hunter: { name: 'Pemburu Kode', desc: 'Buka terminal rahasia' }, debugger: { name: 'Master Debugging', desc: 'Temukan 3 dari 4 bug pada tebakan pertama' }, defender: { name: 'Penjaga Sistem', desc: 'Ikuti insiden siber sampai selesai' }, secret: { name: 'Penemu Rahasia', desc: 'Nyalakan kembang api' } },
+      play: { intro: 'Setiap potongan kode punya satu baris yang salah. Ketuk barisnya. Empat ronde, tanpa batas waktu.', start: 'Mulai', tap: 'Ketuk baris yang ada bug-nya', right: 'Bug ketemu!', wrong: 'Bukan yang ini, coba lagi', next: 'Lanjut', done: 'Selesai!', score: 'Ketemu di tebakan pertama', again: 'Main lagi', explain: ['Off by one: i <= arr.length membaca melewati akhir array; pakai i < arr.length.', '= mengisi nilai, bukan membandingkan; pakai === null (atau is_null).', 'http.get mengembalikan Future; tanpa await, res belum berisi respons.', 'Menyambung input langsung ke SQL membuka celah injection; pakai parameter.'] },
+      skip: 'Lewati',
+    },
     party: 'Kamu nemu rahasianya! Selamat menikmati kembang api 🎆', guide: { next: 'Pesan berikutnya', facts: ['Fakta seru: aku bisa bahasa Indonesia, Arab, dan Inggris.', 'Aku sekolah di SMK IDN Bogor, jurusan PPLG.', 'Sekarang aku magang di PT Sidik, bikin CertiCal.', 'Aku pernah ngajar HTML, CSS, dan JavaScript ke anak SMP.', 'Psst… ketik namaku (z-a-i-n-u-l) atau ketuk menaranya tiga kali.'], lines: {
       about: ['Halo! Aku Zainul. Selamat datang di pulauku.', 'Aku belajar pengembangan software dan game, dan suka bikin karya yang benar-benar dipakai.', 'Ketuk aku, nanti kuceritakan lagi.'],
       skills: ['Ini meja kerjaku.', 'Flutter untuk mobile, Next.js dan Laravel untuk web.', 'Aku juga peduli soal testing dan API yang rapi.'],
@@ -544,6 +565,13 @@ const ar: AppDict = {
     experience: 'الخبرة', contactLead: 'تجدني هنا', repo: 'الكود على GitHub', tools: 'الأدوات',
     a11y: { language: 'اللغة', theme: 'تبديل الوضع الداكن' },
     school: { tab: 'المدرسة', grade: 'الصف', semester: 'الفصل', report: 'سجل الطالب', total: 'خلال أربعة فصول', inSemester: 'هذا الفصل', kinds: { projects: 'مشاريع', books: 'كتب', teaching: 'تدريس', certificates: 'شهادات', competitions: 'مسابقات' } },
+    lab: {
+      open: 'مختبر المطوّر', title: 'ساحة المطوّر', terminal: 'الطرفية', terminalHint: 'اضغط ` في أي مكان', devmode: 'وضع المطوّر', game: 'ابحث عن الخطأ', incident: 'حادث سيبراني (محاكاة)',
+      achievements: 'الإنجازات', locked: 'مقفل', unlocked: 'تم فتح إنجاز', note: 'للمتعة فقط: كل شيء هنا محاكاة ولا يعمل أي نظام حقيقي.', close: 'إغلاق',
+      ach: { explorer: { name: 'مستكشف العالم', desc: 'زر المباني الخمسة' }, hunter: { name: 'صائد الأكواد', desc: 'افتح الطرفية السرية' }, debugger: { name: 'خبير تصحيح الأخطاء', desc: 'اعثر على 3 من 4 أخطاء من المحاولة الأولى' }, defender: { name: 'حامي النظام', desc: 'تابع الحادث السيبراني حتى النهاية' }, secret: { name: 'مكتشف الأسرار', desc: 'أطلق الألعاب النارية' } },
+      play: { intro: 'في كل مقطع سطر واحد فيه خطأ. انقر عليه. أربع جولات بلا مؤقت.', start: 'ابدأ', tap: 'انقر على السطر الذي فيه الخطأ', right: 'وجدت الخطأ!', wrong: 'ليس هذا، حاول مرة أخرى', next: 'التالي', done: 'انتهيت!', score: 'من المحاولة الأولى', again: 'العب مرة أخرى', explain: ['خطأ بفارق واحد: i <= arr.length يقرأ بعد نهاية المصفوفة؛ استخدم i < arr.length.', '= يُسند القيمة ولا يقارن؛ استخدم === null أو is_null.', 'http.get يعيد Future؛ دون await لا يكون res هو الاستجابة بعد.', 'دمج المدخلات في SQL يسمح بالحقن؛ استخدم معاملًا مربوطًا.'] },
+      skip: 'تخطي',
+    },
     party: 'وجدت السر! استمتع بالألعاب النارية 🎆', guide: { next: 'الرسالة التالية', facts: ['معلومة طريفة: أتحدث الإندونيسية والعربية والإنجليزية.', 'أدرس تطوير البرمجيات والألعاب في SMK IDN Bogor.', 'أتدرب حاليًا في PT Sidik وأبني CertiCal.', 'درّست HTML وCSS وJavaScript لطلاب المرحلة المتوسطة.', 'همسة… اكتب اسمي (z-a-i-n-u-l) أو انقر على البرج ثلاث مرات.'], lines: {
       about: ['مرحباً! أنا زين. أهلاً بك في جزيرتي.', 'أدرس تطوير البرمجيات والألعاب، وأحب بناء أشياء حقيقية.', 'اضغط عليّ لأخبرك المزيد.'],
       skills: ['هذا مكتب عملي.', 'Flutter للجوال و Next.js و Laravel للويب.', 'وأهتم بالاختبار وواجهات API النظيفة.'],
