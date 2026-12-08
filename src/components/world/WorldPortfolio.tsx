@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { LANGS } from "@/i18n/dict";
 import { useApp } from "@/i18n/provider";
@@ -212,7 +212,8 @@ export default function WorldPortfolio() {
   }, [isDesktop, reduced, intro]);
 
   const go = useCallback((id: DistrictId) => {
-    setActive(id);
+    // a transition lets the browser paint the press first; the panel follows a frame later
+    startTransition(() => setActive(id));
     if (window.matchMedia(DESKTOP).matches) {
       panelRef.current?.scrollTo({ top: 0 });
     } else {
@@ -226,7 +227,7 @@ export default function WorldPortfolio() {
       const el = e.target instanceof Element ? e.target : null;
       if (el && el.closest("input, textarea, select, [contenteditable]")) return;
       if (e.key === "Escape") {
-        setActive("home");
+        startTransition(() => setActive("home"));
         return;
       }
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;

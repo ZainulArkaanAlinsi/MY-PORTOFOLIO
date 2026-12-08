@@ -315,6 +315,8 @@ export function Avatar3D({ walking, dir, hop, talk, still }: Props) {
     let dead = false;
     (async () => {
       const THREE = await import("three");
+      // build after the next paint, so the click that mounted the guide is not held up by WebGL setup
+      await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
       if (dead) return;
       let renderer: THREE_NS.WebGLRenderer;
       try {
