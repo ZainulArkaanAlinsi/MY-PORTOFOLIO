@@ -326,9 +326,10 @@ export function Avatar3D({ walking, dir, hop, talk, still }: Props) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(20, 0.42, 0.1, 50);
-      camera.position.set(0, 1.1, 6.4);
-      camera.lookAt(0, 0.96, 0);
+      // the frame leaves room around the body for raised arms, hops and turns
+      const camera = new THREE.PerspectiveCamera(20, 0.9, 0.1, 50);
+      camera.position.set(0, 1.24, 7.17);
+      camera.lookAt(0, 1.1, 0);
 
       const p = buildPerson(THREE);
       const holder = new THREE.Group();
