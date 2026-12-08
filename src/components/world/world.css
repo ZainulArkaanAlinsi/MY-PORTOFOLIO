@@ -55,6 +55,19 @@ html.dark .world {
   outline: 2px solid var(--w-accent);
   outline-offset: 2px;
 }
+/* mouse and touch: no rings, no tap flash (keyboard keeps its rings) */
+.world,
+.world * {
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-input="pointer"] .world :focus,
+html[data-input="pointer"] .world :focus-visible,
+html[data-input="pointer"] .world:focus-visible {
+  outline: none !important;
+}
+html[data-input="pointer"] .w-hot:focus-visible:not(:hover) .w-hot__tip {
+  opacity: 0;
+}
 
 .w-sr {
   position: absolute;

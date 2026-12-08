@@ -102,6 +102,23 @@ export default function WorldPortfolio() {
     () => false,
   );
 
+  // Focus rings only for keyboard users: Chrome also matches :focus-visible after
+  // some mouse clicks and taps, so track which input was used last ourselves.
+  useEffect(() => {
+    const root = document.documentElement;
+    const pointer = () => root.setAttribute("data-input", "pointer");
+    const key = (e: KeyboardEvent) => {
+      if (["Tab", "Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Escape"].includes(e.key)) root.setAttribute("data-input", "key");
+    };
+    window.addEventListener("pointerdown", pointer, true);
+    window.addEventListener("keydown", key, true);
+    return () => {
+      window.removeEventListener("pointerdown", pointer, true);
+      window.removeEventListener("keydown", key, true);
+      root.removeAttribute("data-input");
+    };
+  }, []);
+
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
