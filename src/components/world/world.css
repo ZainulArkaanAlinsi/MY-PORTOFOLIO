@@ -3405,3 +3405,10 @@ html.dark .w-shelf[data-kind="books"] li:nth-child(2n) { color: #fff; }
 .world[data-away="true"] .w-canvas *::after {
   animation-play-state: paused !important;
 }
+
+/* ---------- 3D island (Island3D.tsx) ---------- */
+.w-stage { background: linear-gradient(#c9dbe8 0 38%, #5fa9b3 38% 100%); }
+.w-island3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.9s ease; }
+.w-island3d[data-ready="true"] { opacity: 1; }
+/* the old night glows were placed on the picture; the 3D island lights its own windows and lamps */
+.wl-lights { display: none; }
