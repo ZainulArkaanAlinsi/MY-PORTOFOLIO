@@ -19,7 +19,7 @@ export const profile = {
     github: "https://github.com/ZainulArkaanAlinsi",
     linkedin:
       "https://www.linkedin.com/in/zainul-arkaan-3bb51731a/",
-    website: "https://zainularkaan.dev",
+    website: "https://zainularkaan.my.id",
   },
   availability: "Available for internships & freelance",
   yearsExperience: 3,

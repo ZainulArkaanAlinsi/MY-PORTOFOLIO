@@ -22,7 +22,9 @@ Label yang dipakai:
 Situs portofolio pribadi Zainul Arkaan Al Insi, Full-Stack & Mobile Developer
 (Next.js, Laravel, Flutter), siswa PPLG SMK IDN Bogor, saat ini magang di PT Sidik.
 
-- Live: https://my-zainaril-portofolio-one.vercel.app
+- Live Professional: https://zainularkaan.my.id (Vercel `my-portofolio`)
+- Live World: https://zainaril.biz.id (Vercel `my-portofolio-world`)
+- Alamat lama `*.vercel.app` tetap jalan.
 - Repo: `ZainulArkaanAlinsi/MY-PORTOFOLIO`, branch `main`
 - Satu halaman utama (`/`) dengan beberapa section, tiga bahasa (ID/EN/AR), mode terang/gelap.
 
@@ -200,7 +202,6 @@ Sebutkan tiga hal:
 - Blog atau CMS.
 - Form kontak dengan backend (kontak cukup lewat email, LinkedIn, GitHub).
 - Login atau area admin.
-- Domain kustom (**[Terbuka]**, lihat backlog).
 
 ## 11. Backlog dan pertanyaan terbuka
 
@@ -208,7 +209,7 @@ Sebutkan tiga hal:
 |---|------|--------|
 | 1 | Route demo `/classic`, `/scroll-demo`, `/skills-demo`, `/skills-grid`, `/about` sudah dihapus beserta komponen yang hanya dipakai route itu. | Selesai (6 Okt 2026) |
 | 2 | Webhook `src/app/api/webhooks/github/route.ts` sekarang memverifikasi HMAC-SHA256 dan menolak request jika `GITHUB_WEBHOOK_SECRET` tidak di-set (503). Di Vercel secret belum di-set dan hook GitHub belum dibuat, jadi endpoint tertutup; halaman tetap segar lewat ISR 1 jam. Aktifkan hanya jika perlu refresh instan. | Selesai (6 Okt 2026) |
-| 3 | `profile.social.website` (`zainularkaan.dev`) masih ada di data tapi tidak dipakai. Domain ini dimiliki atau tidak? | **[Terbuka]** |
+| 3 | `profile.social.website` diganti ke `https://zainularkaan.my.id` (domain milik sendiri). Field ini belum dipakai di UI. | Selesai (9 Des 2026) |
 | 4 | Angka statistik (`yearsExperience: 3`, `projectsCompleted: 18`, `technologiesMastered: 12`, `hoursCoding: 1200`) dan persentase skill perlu dikonfirmasi agar tidak termasuk "statistik palsu". | **[Terbuka]** |
 | 5 | Pengalaman "Independent Projects" dan "Self-directed Learning" masih ada. Apakah tetap sesuai CV terbaru? | **[Terbuka]** |
 | 6 | Field `accent` (gradien) di `featuredProjects` sisa desain lama. Bisa dibersihkan jika tidak dipakai. | **[Terbuka]** |
@@ -249,5 +250,6 @@ Sebutkan tiga hal:
 | 9 Des 2026 | INP World di HP (emulasi 390x844, CPU 4x lebih lambat): three.js untuk pemandu kini dimuat saat halaman menganggur, bukan saat tap pertama (task 380–530 ms hilang dari tap); semua animasi pulau (laut, cuaca, burung, lampu, pemandu) berhenti saat pulau di-scroll keluar layar dan lanjut saat kembali; atribut `data-input` di `<html>` hanya ditulis saat berubah. Sisa beban: hitung ulang style 90–250 ms per tap di CPU 4x karena CSS World besar; angka INP emulasi masih berubah-ubah antar run, jadi belum ada klaim angka HP. |
 | 9 Des 2026 | Style World per tap di HP ditelusuri lewat trace invalidation: tap pertama menghitung ulang style 570 elemen karena `data-input` baru ditulis ke `<html>` saat itu; sekarang ditulis sekali saat halaman dimuat (ring fokus keyboard tetap muncul setelah Tab). Dua dugaan lain dicoba dan gugur (variabel kamera di `.world`; aturan `:has`). Sisa hitung ulang 535/568 elemen terjadi karena panel yang dibuka berubah dari `display:none` menjadi tampil, beban wajar untuk isi baru; menguranginya berarti DOM panel lebih kecil atau render bertahap. |
 | 9 Des 2026 | Pulau World 3D real-time (three.js, dibangun di kode, tekstur CC0) sempat live lalu di-revert: pemilik menilai "kaku", kualitas jauh di bawah foto. Kesimpulan: 3D real-time di browser tidak bisa menyamai foto tanpa jadi berat di HP. Arah baru disetujui: scene 3D asli dibangun di Blender (tekstur, HDRI, vegetasi CC0), dirender Cycles jadi gambar foto-realistis per kondisi cahaya (bukan AI), gerak laut/palem tetap lewat WebGL. Kode three.js tersimpan di commit 18b69f5. |
+| 9 Des 2026 | Domain kustom dibeli di Rumahweb (1 tahun, jatuh tempo 9 Des 2027, perpanjang otomatis mati): `zainularkaan.my.id` untuk Professional, `zainaril.biz.id` untuk World, keduanya dengan ID Protection. DNS dikelola di Rumahweb: A `@` ke `216.198.79.1`, CNAME `www` ke `cname.vercel-dns.com`; `www` dialihkan 308 ke tanpa `www`. Env Vercel `NEXT_PUBLIC_PRO_URL` dan `NEXT_PUBLIC_WORLD_URL` di kedua project menunjuk ke domain baru; `SITE_URL` (Open Graph, sitemap, robots) ikut dari `VERCEL_PROJECT_PRODUCTION_URL`. |
 | 6 Okt 2026 | Webhook GitHub memverifikasi HMAC-SHA256 dan tertutup jika secret tidak ada. |
 | 6 Okt 2026 | Route demo dan komponen lamanya dihapus (`PortfolioClient`, `components/ui/`, `components/gitstats/`, `data/profile.json`, `getGithubUserStats`). |
