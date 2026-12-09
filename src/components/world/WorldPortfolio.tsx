@@ -106,13 +106,28 @@ export default function WorldPortfolio() {
     () => false,
   );
 
+  // Warm up three.js (the guide's renderer) while the page is idle, so the first
+  // section a visitor opens does not pay for loading and running the library.
+  useEffect(() => {
+    if (intro !== "done") return;
+    const warm = () => void import("three");
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(warm, 1500);
+    return () => clearTimeout(id);
+  }, [intro]);
+
   // Focus rings only for keyboard users: Chrome also matches :focus-visible after
   // some mouse clicks and taps, so track which input was used last ourselves.
   useEffect(() => {
     const root = document.documentElement;
-    const pointer = () => root.setAttribute("data-input", "pointer");
+    // only write on a change: any write to <html> makes the browser restyle the whole page
+    const mark = (v: string) => root.dataset.input !== v && root.setAttribute("data-input", v);
+    const pointer = () => mark("pointer");
     const key = (e: KeyboardEvent) => {
-      if (["Tab", "Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Escape"].includes(e.key)) root.setAttribute("data-input", "key");
+      if (["Tab", "Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Escape"].includes(e.key)) mark("key");
     };
     window.addEventListener("pointerdown", pointer, true);
     window.addEventListener("keydown", key, true);
@@ -159,6 +174,15 @@ export default function WorldPortfolio() {
     const on = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", on);
     return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  // On phones the island scrolls away above the panels: stop its motion while it is off screen.
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
   // Load a light setup only when it is first needed, then keep it for instant switching.
   const [seen, setSeen] = useState<Scene[]>(() => [scene]);
@@ -287,7 +311,7 @@ export default function WorldPortfolio() {
   const navIds = ["about", "skills", "work", "journey", "contact"] as const;
 
   return (
-    <div className="world" data-intro={intro} data-focus={active !== "home"} data-inside={inside} data-dev={dev}>
+    <div className="world" data-intro={intro} data-focus={active !== "home"} data-inside={inside} data-dev={dev} data-away={away}>
       <header className="w-header">
         <button className="w-brand" onClick={() => go("home")} aria-label={t.world.overview}>
           {profile.handle}
@@ -327,7 +351,7 @@ export default function WorldPortfolio() {
               <SceneLayer key={sc} scene={sc} on={sc === scene} alt={t.world.map} first={sc === seen[0]} />
             ))}
 
-            <SeaMotion scene={scene} running={animate && !hidden && !inside} />
+            <SeaMotion scene={scene} running={animate && !hidden && !away && !inside} />
             <WorldLife time={time} sky={sky} />
 
             <button className="w-pin" style={{ left: `${landmark.x}%`, top: `${landmark.y}%` }} onClick={tapTower} tabIndex={-1} aria-hidden>
@@ -356,13 +380,13 @@ export default function WorldPortfolio() {
             ))}
           </div>
 
-          <Atmosphere scene={scene} running={animate && !hidden && !inside} party={party} />
+          <Atmosphere scene={scene} running={animate && !hidden && !away && !inside} party={party} />
           {party > 0 && (
             <p className="w-toast" key={party} role="status">
               {t.world.party}
             </p>
           )}
-          {active !== "home" && <Guide section={active} still={reduced || hidden} />}
+          {active !== "home" && <Guide section={active} still={reduced || hidden || away} />}
           <MusicPanel />
           <Playground
             onGo={go}

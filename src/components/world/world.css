@@ -3398,3 +3398,10 @@ html.dark .w-shelf[data-kind="books"] li:nth-child(2n) { color: #fff; }
   .w-room[data-room="ai"] .w-room__guide, [dir="rtl"] .w-room[data-room="ai"] .w-room__guide { left: auto; right: 20%; }
   .w-room[data-room="rpl"] .w-room__guide, [dir="rtl"] .w-room[data-room="rpl"] .w-room__guide { right: auto; left: 24%; }
 }
+
+/* Island scrolled off screen (phones): pause every CSS loop inside it. */
+.world[data-away="true"] .w-canvas *,
+.world[data-away="true"] .w-canvas *::before,
+.world[data-away="true"] .w-canvas *::after {
+  animation-play-state: paused !important;
+}
