@@ -126,6 +126,9 @@ export default function WorldPortfolio() {
     // only write on a change: any write to <html> makes the browser restyle the whole page
     const mark = (v: string) => root.dataset.input !== v && root.setAttribute("data-input", v);
     const pointer = () => mark("pointer");
+    // start as "pointer" while the page loads: the first write restyles the whole page,
+    // and doing it here keeps that cost out of the visitor's first tap
+    mark("pointer");
     const key = (e: KeyboardEvent) => {
       if (["Tab", "Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Escape"].includes(e.key)) mark("key");
     };
