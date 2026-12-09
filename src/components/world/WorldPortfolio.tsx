@@ -11,8 +11,8 @@ import ExperienceSwitch from "@/components/ExperienceSwitch";
 import { Ambience } from "./Ambience";
 import { Hud } from "./Hud";
 import type { RoomId } from "./Rooms";
-import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Sky, type TimeMode } from "./Life";
-import { Island3D } from "./Island3D";
+import WorldLife, { EnvPanel, sceneFor, timeFromClock, type Scene, type Sky, type TimeMode } from "./Life";
+import { SeaMotion } from "./SeaMotion";
 import { DevOverlay, Playground } from "./Playground";
 import { Atmosphere } from "./Atmosphere";
 import { Interiors } from "./Interiors";
@@ -51,6 +51,32 @@ function camera(box: Box, fx: number, fy: number, zoom: number, par = { x: 0, y:
   return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${zoom})`;
 }
 
+const SIZES = "(min-width: 1024px) max(100vw, 178vh), 150vw";
+const WIDTHS = [640, 960, 1344, 1920, 2688];
+const srcSet = (scene: Scene, ext: string) => WIDTHS.map((w) => `/world/scene-${scene}-${w}.${ext} ${w}w`).join(", ");
+
+/** One light setup (still image). Movement is added on top by SeaMotion. */
+function SceneLayer({ scene, on, alt, first }: { scene: Scene; on: boolean; alt: string; first: boolean }) {
+  return (
+    <div className="w-scene" data-on={on}>
+      <picture>
+        <source type="image/avif" srcSet={srcSet(scene, "avif")} sizes={SIZES} />
+        <source type="image/webp" srcSet={srcSet(scene, "webp")} sizes={SIZES} />
+        {/* Responsive AVIF/WebP from tools/optimize_world.py. */}
+        <img
+          src={`/world/scene-${scene}-1344.webp`}
+          alt={on ? alt : ""}
+          aria-hidden={!on}
+          width={1600}
+          height={900}
+          fetchPriority={first ? "high" : "auto"}
+          decoding="async"
+          draggable={false}
+        />
+      </picture>
+    </div>
+  );
+}
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const subscribeReduced = (cb: () => void) => {
@@ -161,6 +187,9 @@ export default function WorldPortfolio() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  // Load a light setup only when it is first needed, then keep it for instant switching.
+  const [seen, setSeen] = useState<Scene[]>(() => [scene]);
+  if (!seen.includes(scene)) setSeen([...seen, scene]);
 
   // Opening reveal: plays once per session, never on reduced motion or data saver.
   useEffect(() => {
@@ -321,8 +350,11 @@ export default function WorldPortfolio() {
         <div className="w-canvas" ref={canvasRef}>
           <Interiors active={active} load={animate} />
           <div className="w-stage" style={stageStyle}>
-            <Island3D scene={scene} running={animate && !hidden && !away && !inside} />
-            <span className="sr-only">{t.world.map}</span>
+            {[...seen].map((sc) => (
+              <SceneLayer key={sc} scene={sc} on={sc === scene} alt={t.world.map} first={sc === seen[0]} />
+            ))}
+
+            <SeaMotion scene={scene} running={animate && !hidden && !away && !inside} />
             <WorldLife time={time} sky={sky} />
 
             <button className="w-pin" style={{ left: `${landmark.x}%`, top: `${landmark.y}%` }} onClick={tapTower} tabIndex={-1} aria-hidden>

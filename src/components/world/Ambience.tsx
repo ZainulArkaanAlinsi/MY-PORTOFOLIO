@@ -191,11 +191,10 @@ type Engine = ReturnType<typeof engine>;
 
 /** Saves the current island view as a PNG with a small caption. */
 async function savePhoto(caption: string, file: string) {
-  // the 3D island hands over its current frame
-  const shot = window.__islandShot?.();
-  if (!shot) return false;
+  const img = document.querySelector<HTMLImageElement>('.w-scene[data-on="true"] img');
+  if (!img) return false;
   const src = new Image();
-  src.src = shot;
+  src.src = img.currentSrc || img.src;
   await src.decode();
   const w = src.naturalWidth;
   const h = src.naturalHeight;
