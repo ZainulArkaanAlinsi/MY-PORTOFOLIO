@@ -8,6 +8,17 @@ import type { NextConfig } from "next";
 // switcher links to; see docs/PORTFOLIO-DESIGN-SPEC.md.
 const experience = process.env.NEXT_PUBLIC_EXPERIENCE;
 const worldUrl = process.env.NEXT_PUBLIC_WORLD_URL;
+const proUrl = process.env.NEXT_PUBLIC_PRO_URL;
+
+// Old Vercel addresses that people and search engines may still have. Every
+// request to them moves permanently to the custom domain of the same site.
+const OLD_HOSTS: Record<string, string[]> = {
+  professional: [
+    "my-zainaril-portofolio-one\\.vercel\\.app",
+    "my-portofolio-ivory-one\\.vercel\\.app",
+  ],
+  world: ["my-portofolio-world\\.vercel\\.app"],
+};
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -27,10 +38,21 @@ const nextConfig: NextConfig = {
     };
   },
   async redirects() {
-    // The professional deployment hands "/world" over to the world's own link.
-    return experience === "professional" && worldUrl
-      ? [{ source: "/world", destination: worldUrl, permanent: false }]
+    const home = experience === "world" ? worldUrl : experience === "professional" ? proUrl : undefined;
+    const fromOldHosts = home?.startsWith("https://")
+      ? (OLD_HOSTS[experience ?? ""] ?? []).map((host) => ({
+          source: "/:path*",
+          has: [{ type: "host" as const, value: host }],
+          destination: `${home}/:path*`,
+          permanent: true,
+        }))
       : [];
+    // The professional deployment hands "/world" over to the world's own link.
+    const worldHandOff =
+      experience === "professional" && worldUrl
+        ? [{ source: "/world", destination: worldUrl, permanent: false }]
+        : [];
+    return [...fromOldHosts, ...worldHandOff];
   },
 };
 

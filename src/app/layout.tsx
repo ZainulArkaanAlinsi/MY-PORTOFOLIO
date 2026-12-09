@@ -42,6 +42,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Zainul Arkaan | Full-Stack Web & Mobile Developer",
   description: DESCRIPTION,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "Zainul Arkaan",
