@@ -44,20 +44,21 @@ void main(){
   if (a < 0.01) { gl_FragColor = vec4(0.0); return; }
   // screen to water plane: rows near the horizon are far away
   float depth = 1.0 / max(uv.y - 0.27, 0.03);
-  vec2 p = vec2((uv.x - 0.5) * 1.7778 * depth, depth) * 7.0;
+  vec2 p = vec2((uv.x - 0.5) * 1.7778 * depth, depth) * 4.2;
   float near = smoothstep(0.3, 1.0, uv.y);
   // a few swells from the open sea plus wind chop, then fine noise ripples
-  vec2 g = wave(p, normalize(vec2(0.25, -1.0)), 3.2, 0.055)
-         + wave(p, normalize(vec2(-0.55, -1.0)), 1.9, 0.035)
-         + wave(p, normalize(vec2(0.9, -0.45)), 1.15, 0.022)
-         + wave(p, normalize(vec2(-0.2, -1.0)), 0.62, 0.012)
-         + wave(p, normalize(vec2(0.6, 0.8)), 0.37, 0.007);
+  vec2 g = wave(p, normalize(vec2(0.25, -1.0)), 3.6, 0.10)
+         + wave(p, normalize(vec2(-0.55, -1.0)), 2.1, 0.062)
+         + wave(p, normalize(vec2(0.9, -0.45)), 1.25, 0.036)
+         + wave(p, normalize(vec2(-0.2, -1.0)), 0.62, 0.016)
+         + wave(p, normalize(vec2(0.6, 0.8)), 0.37, 0.008);
   vec2 q = p * 3.0 + vec2(t * 0.25, -t * 0.4);
   g += (vec2(noise(q + vec2(0.1, 0.0)) - noise(q - vec2(0.1, 0.0)), noise(q + vec2(0.0, 0.1)) - noise(q - vec2(0.0, 0.1)))) * 0.08;
   g *= chop * m.r;
   vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
   // light passes through the surface: the sea floor and painted water bend a little
-  vec2 off = n.xz * (0.0025 + 0.004 * near) * m.r;
+  // bend less near the beach, so the edge of the sea mask never shows as a line
+  vec2 off = n.xz * (0.004 + 0.007 * near) * m.r * (1.0 - 0.85 * m.b);
   // palm crowns lean as one piece with the wind, plus a light flutter at the tips
   float gust = 0.6 + 0.4 * sin(t * 0.35 + uv.x * 2.0);
   off += vec2(sin(t * 0.9 + uv.x * 7.0) * 0.0022 * gust + sin(t * 3.1 + uv.y * 90.0) * 0.00035, 0.25 * sin(t * 1.2 + uv.x * 9.0) * 0.0015) * m.g;
@@ -66,7 +67,7 @@ void main(){
     vec3 view = normalize(vec3((uv.x - 0.5) * 0.6, 0.75, -1.0));
     // wave relief: faces turned to the light brighten, the backs darken
     float lit = dot(n, sun) - sun.y;
-    c *= 1.0 + relief * lit * 5.0 * m.r;
+    c *= 1.0 + relief * lit * 7.0 * m.r;
     // sky reflection grows where waves tilt toward the horizon (Fresnel)
     float fres = pow(1.0 - clamp(dot(n, view), 0.0, 1.0), 5.0);
     // one sky colour for the whole sea: the top row of the picture, averaged so
@@ -74,7 +75,7 @@ void main(){
     vec3 sky = vec3(0.0);
     for (int i = 0; i < 8; i++) sky += texture2D(img, vec2(0.06 + float(i) * 0.125, 0.012)).rgb;
     sky /= 8.0;
-    c = mix(c, sky, clamp(fres * 2.5, 0.0, 0.45) * m.r);
+    c = mix(c, sky, clamp(fres * 2.0, 0.0, 0.32) * m.r);
     // sun glitter: tiny facets mirroring the sun, brightest along its path
     vec3 r = reflect(-view, n);
     float spec = pow(max(dot(r, sun), 0.0), 600.0);
@@ -83,10 +84,10 @@ void main(){
     // foam: lines of surf roll in and fade on the sand, broken up by noise
     float shore = m.b;
     float roll = sin(shore * 9.0 - t * 1.1 + noise(p * 0.8) * 3.0);
-    float foam = smoothstep(0.55, 0.95, roll) * shore + smoothstep(0.7, 1.0, shore) * 0.6;
+    float foam = smoothstep(0.55, 0.95, roll) * shore * (1.0 - smoothstep(0.75, 1.0, shore));
     foam *= smoothstep(0.35, 0.8, noise(p * 6.0 + vec2(t * 0.3, -t * 0.5)));
     float lum = dot(c, vec3(0.299, 0.587, 0.114));
-    c = mix(c, vec3(min(1.0, lum * 1.5 + 0.25)), clamp(foam, 0.0, 1.0) * 0.75);
+    c = mix(c, vec3(min(1.0, lum * 1.5 + 0.25)), clamp(foam, 0.0, 1.0) * 0.75 * m.r * m.r);
   }
   gl_FragColor = vec4(c * a, a);
 }`;
@@ -100,7 +101,7 @@ const LIGHT: Record<Scene, { sun: [number, number, number]; col: [number, number
   blue: { sun: [0.2, 0.25, 0.95], col: [0.35, 0.42, 0.6], relief: 0.04, chop: 0.6 },
   night: { sun: [-0.1, 0.4, 0.9], col: [0.55, 0.6, 0.75], relief: 0.035, chop: 0.6 },
   cloudy: { sun: [0.0, 0.8, 0.6], col: [0.25, 0.25, 0.25], relief: 0.04, chop: 1.1 },
-  rain: { sun: [0.0, 0.8, 0.6], col: [0.1, 0.1, 0.1], relief: 0.05, chop: 1.5 },
+  rain: { sun: [0.0, 0.8, 0.6], col: [0.1, 0.1, 0.1], relief: 0.05, chop: 1.2 },
   after: { sun: [0.25, 0.6, 0.76], col: [0.8, 0.8, 0.75], relief: 0.05, chop: 0.9 },
 };
 
