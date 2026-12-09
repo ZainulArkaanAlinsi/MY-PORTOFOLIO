@@ -30,8 +30,8 @@ void main(){
   float gust = 0.6 + 0.4 * sin(t * 0.35 + uv.x * 2.0);
   off += vec2(sin(t * 0.9 + uv.x * 7.0) * 0.0022 * gust + sin(t * 3.1 + uv.y * 90.0) * 0.00035, 0.25 * sin(t * 1.2 + uv.x * 9.0) * 0.0015) * m.g;
   vec3 c = texture2D(img, uv + off).rgb;
-  float glint = step(0.992, hash(floor(q * 300.0))) * pow(max(0.0, sin(t * 2.2 + hash(floor(q * 300.0).yx) * 6.283)), 8.0);
-  c += glint * m.r * near * 0.35 * dot(c, vec3(0.33));
+  float glint = step(0.989, hash(floor(q * 300.0))) * pow(max(0.0, sin(t * 2.2 + hash(floor(q * 300.0).yx) * 6.283)), 8.0);
+  c += glint * m.r * near * 0.5 * dot(c, vec3(0.33));
   gl_FragColor = vec4(c * a, a);
 }`;
 

@@ -14,6 +14,7 @@ type Splash = { x: number; y: number; age: number };
 type Spark = { x: number; y: number; vx: number; vy: number; age: number; life: number; hue: number };
 type Rocket = { x: number; y: number; vy: number; top: number; hue: number; at: number };
 type Gull = { x: number; y: number; s: number; v: number; p: number };
+type Cloud = { x: number; y: number; r: number; v: number; puffs: { dx: number; dy: number; r: number }[] };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -76,8 +77,20 @@ export function Atmosphere({ scene, running, party = 0 }: { scene: Scene; runnin
     // seagulls crossing the sky in fair weather
     const gulls: Gull[] =
       !rain && !night
-        ? Array.from({ length: 4 }, () => ({ x: rand(-0.2, 1), y: rand(0.06, 0.26), s: rand(4, 8), v: rand(0.012, 0.024), p: rand(0, 6.28) }))
+        ? Array.from({ length: 6 }, () => ({ x: rand(-0.2, 1), y: rand(0.06, 0.26), s: rand(4, 8), v: rand(0.012, 0.024), p: rand(0, 6.28) }))
         : [];
+    // soft clouds drifting slowly across the sky, so the still sky never looks frozen
+    const clouds: Cloud[] =
+      !night && !rain
+        ? Array.from({ length: 4 }, () => ({
+            x: rand(-0.1, 1.1),
+            y: rand(0.02, 0.16),
+            r: rand(0.05, 0.09),
+            v: rand(0.003, 0.007),
+            puffs: Array.from({ length: 5 }, () => ({ dx: rand(-1.4, 1.4), dy: rand(-0.35, 0.25), r: rand(0.55, 1) })),
+          }))
+        : [];
+    const cloudTint = scene === "golden" ? "255,228,204" : scene === "cloudy" || scene === "after" ? "232,236,242" : "255,255,252";
     let shoot: { x: number; y: number; age: number } | null = null;
     let nextShoot = performance.now() + rand(3000, 9000);
     const rockets: Rocket[] = [];
@@ -95,6 +108,25 @@ export function Atmosphere({ scene, running, party = 0 }: { scene: Scene; runnin
       last = now;
       const t = now / 1000;
       ctx.clearRect(0, 0, w, h);
+
+      // clouds: a few overlapping soft puffs per cloud
+      for (const c of clouds) {
+        c.x += c.v * dt;
+        if (c.x > 1.25) {
+          c.x = -0.25;
+          c.y = rand(0.02, 0.16);
+        }
+        for (const f of c.puffs) {
+          const r = c.r * f.r * w;
+          const cx = (c.x + f.dx * c.r) * w;
+          const cy = c.y * h + f.dy * c.r * w;
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+          g.addColorStop(0, `rgba(${cloudTint},0.16)`);
+          g.addColorStop(1, `rgba(${cloudTint},0)`);
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        }
+      }
 
       // mist banks drifting low over the water
       for (const f of fog) {
