@@ -26,7 +26,7 @@ export const chapters: readonly Chapter[] = [
     semester: 2,
     year: "2024/2025",
     items: {
-      projects: ["E-commerce UI", "E-Libro library system", "Payroll app", "Hotel booking app (Laravel 12)", "School UI/UX design"],
+      projects: ["E-commerce UI", "E-Libro library system", "Payroll app", "Booking Aja hotel marketplace (Laravel 12)", "School UI/UX design"],
       books: ["Programmer Beginner Module"],
       teaching: ["3-day workshop, SMPIT Al Kahfi (37 students)"],
       competitions: ["UI/UX design competition, ITB STIKOM Bali"],

@@ -192,8 +192,11 @@ function CaseStudy({ i, go }: { i: number; go: (i: number | null) => void }) {
       </button>
       {p.image && (
         // Pre-sized WebP covers in /public/covers; no optimiser needed.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="w-cover" src={p.image} alt={p.name} width={1000} height={500} decoding="async" />
+        // The cover opens the project itself: the live demo, else the repo.
+        <a href={p.demo ?? p.github} target="_blank" rel="noopener noreferrer" style={{ display: "block" }} aria-label={`${p.name}, ${p.demo ? t.work.liveDemo : t.world.repo}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="w-cover" src={p.image} alt={p.name} width={1000} height={500} decoding="async" />
+        </a>
       )}
       <p className="w-kicker">
         {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")} · {p.year}

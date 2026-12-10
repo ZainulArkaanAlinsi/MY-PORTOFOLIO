@@ -280,16 +280,17 @@ export const featuredProjects: readonly FeaturedProject[] = [
     image: "/covers/jne.webp",
   },
   {
-    name: "Hotel Booking Website",
-    year: "2025",
+    name: "Booking Aja",
+    year: "2026",
     category: "Web App",
     summary:
-      "A hotel room-booking platform built with Laravel — detailed room info, online and offline reservations, and tools that help the business reach more customers.",
+      "Booking Aja, a lodging marketplace for Indonesia. Search hotels by city or island with live rates from LiteAPI, book and cancel in sandbox mode with simulated payment, or browse an 18,781-place lodging directory from OpenStreetMap on a map. iPhone-style interface with dark mode, live on Render.",
     impact:
-      "Turned room booking into a complete online flow while still supporting offline reservations.",
-    stack: ["Laravel", "PHP", "MySQL"],
+      "Rebuilt an old single-hotel app into a live marketplace: prices are always re-checked on the server, a booking can’t be sent twice, and 47 automated tests run on every push.",
+    stack: ["Laravel", "PHP", "SQLite", "LiteAPI"],
     accent: "from-cyan-400 to-emerald-400",
     github: `${GH}/laravel-booking-website`,
+    demo: "https://booking-aja-evo6.onrender.com",
     image: "/covers/hotel.webp",
   },
   {

@@ -790,7 +790,16 @@ export default function ImmersivePortfolio({ projects }: { projects: Project[] }
                       URL truncate as intended. */}
                   <div className={`relative isolate min-w-0 ${flip ? 'md:order-2' : ''}`}>
                     <TiltFrame>
-                      <div className="gradient-border p-2 shadow-[0_34px_64px_-30px_rgba(40,40,36,0.55)] sm:p-2.5">
+                      {/* The cover opens the project itself: the live demo
+                          when there is one, otherwise the repository. */}
+                      <a
+                        href={p.demo ?? p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-cursor="hover"
+                        aria-label={`${p.name}, ${p.demo ? t.work.liveDemo : t.work.viewCode}`}
+                        className="block gradient-border p-2 shadow-[0_34px_64px_-30px_rgba(40,40,36,0.55)] sm:p-2.5"
+                      >
                         {/* 2/1 at every width — that is exactly the ratio
                             GitHub renders its OpenGraph cards at, and the old
                             16/10 desktop frame cropped the sides off, slicing
@@ -812,7 +821,7 @@ export default function ImmersivePortfolio({ projects }: { projects: Project[] }
                             imgClassName="aspect-[2/1] object-center transition-transform duration-700 group-hover:scale-[1.05]"
                           />
                         )}
-                      </div>
+                      </a>
                     </TiltFrame>
                   </div>
 
@@ -830,7 +839,15 @@ export default function ImmersivePortfolio({ projects }: { projects: Project[] }
                       </span>
                     </div>
                     <h3 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                      {p.name}
+                      <a
+                        href={p.demo ?? p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-cursor="hover"
+                        className="transition-colors hover:text-[color:var(--santa-fe)]"
+                      >
+                        {p.name}
+                      </a>
                     </h3>
                     <p className="font-body mt-4 max-w-prose text-base leading-relaxed text-slate-600">
                       {t.work.summaries[i]}
