@@ -295,17 +295,18 @@ export const featuredProjects: readonly FeaturedProject[] = [
   },
   {
     name: "E-Libro",
-    year: "2025",
-    category: "Mobile App",
+    year: "2026",
+    category: "Full-stack · Laravel + Flutter",
     summary:
-      "A Flutter app for a library / reading room — create an account, browse the catalogue, borrow a title and read it in the app's own reader, with the catalogue and accounts served over a REST API.",
+      "Buku Siap Pinjam, a library system for borrowing real books. One Laravel API serves an installable website, an admin desk and a Flutter Android app: members request a copy, staff approve and hand it over, and public-domain classics can be read online. iPhone-style interface with dark mode, live on Render.",
     impact:
-      "Put the whole loop — find a book, borrow it, read it — on a phone, with nothing to hand back at a counter.",
-    // Not Firebase: this app has no Firebase dependency at all. It talks to a
-    // REST API through `http` and keeps session state in shared_preferences.
-    stack: ["Flutter", "Dart", "REST API"],
+      "Rebuilt a reading-only Flutter app into a full borrowing system: stock is tracked per physical copy, row locks stop two members taking the same copy, and 65 automated tests run on every push.",
+    // Rebuilt Dec 2026 as Buku Siap Pinjam 2.0: Laravel 12 + Inertia/React in
+    // `backend/`, PostgreSQL on Render, and the Flutter app now uses that API.
+    stack: ["Laravel", "React", "Flutter", "PostgreSQL"],
     accent: "from-violet-400 to-blue-500",
     github: `${GH}/peminjaman_tempat_baca-buku`,
+    demo: "https://buku-siap-pinjam-gos7.onrender.com",
     image: "/covers/elibro.webp",
   },
   {
