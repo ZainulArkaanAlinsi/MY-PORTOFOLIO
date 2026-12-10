@@ -148,7 +148,7 @@ const en: AppDict = {
     viewCode: 'View Code',
     code: 'Code',
     liveDemo: 'Live demo',
-    categories: ['Internship · Laravel API + Flutter', 'Mobile + Web · Attendance System', 'Web App', 'Mobile App', 'Mobile App', 'Mobile App'],
+    categories: ['Internship · Laravel API + Flutter', 'Mobile + Web · Attendance System', 'Web App', 'Full-stack · Laravel + Flutter', 'Mobile App', 'Mobile App'],
     summaries: [
       'The calibration system for PT Sidik, an ISO/IEC 17025-accredited lab. Technicians fill digital worksheets on a Flutter app; a Laravel + Filament API recomputes every figure (GUM uncertainty, ILAC-G8 decision rules) from raw readings, routes it through review, and issues PDF certificates with a public QR verification page.',
       'A face-recognition and GPS attendance system for JNE, built with a team of three. Staff clock in from a Flutter Android app that verifies their face and location, while HR follows the day live on a Next.js dashboard — all on a Firebase Firestore + Cloud Functions backend.',
@@ -333,7 +333,7 @@ const id: AppDict = {
     viewCode: 'Lihat Kode',
     code: 'Kode',
     liveDemo: 'Demo',
-    categories: ['Magang · Laravel API + Flutter', 'Mobile + Web · Sistem Absensi', 'Aplikasi Web', 'Aplikasi Mobile', 'Aplikasi Mobile', 'Aplikasi Mobile'],
+    categories: ['Magang · Laravel API + Flutter', 'Mobile + Web · Sistem Absensi', 'Aplikasi Web', 'Full-stack · Laravel + Flutter', 'Aplikasi Mobile', 'Aplikasi Mobile'],
     summaries: [
       'Sistem kalibrasi untuk PT Sidik, laboratorium terakreditasi ISO/IEC 17025. Teknisi mengisi lembar kerja digital di aplikasi Flutter; API Laravel + Filament menghitung ulang setiap angka (ketidakpastian GUM, aturan keputusan ILAC-G8) dari data mentah, meneruskannya ke pemeriksaan, lalu menerbitkan sertifikat PDF dengan halaman verifikasi QR publik.',
       'Sistem absensi JNE berbasis face recognition dan GPS, digarap bertiga. Karyawan absen lewat aplikasi Android Flutter yang memverifikasi wajah dan lokasinya, sementara HR memantau harinya secara langsung dari dashboard Next.js — semuanya di atas backend Firebase Firestore + Cloud Functions.',
@@ -518,7 +518,7 @@ const ar: AppDict = {
     viewCode: 'عرض الكود',
     code: 'الكود',
     liveDemo: 'عرض حي',
-    categories: ['تدريب عملي · Laravel API + Flutter', 'جوال وويب · نظام حضور', 'تطبيق ويب', 'تطبيق جوال', 'تطبيق جوال', 'تطبيق جوال'],
+    categories: ['تدريب عملي · Laravel API + Flutter', 'جوال وويب · نظام حضور', 'تطبيق ويب', 'متكامل · Laravel + Flutter', 'تطبيق جوال', 'تطبيق جوال'],
     summaries: [
       'نظام المعايرة لشركة PT Sidik، وهو مختبر معتمد وفق ISO/IEC 17025. يملأ الفنيون أوراق العمل الرقمية في تطبيق Flutter، وتعيد واجهة Laravel + Filament حساب كل رقم (عدم اليقين وفق GUM وقواعد القرار ILAC-G8) من القراءات الخام، ثم تمرره للمراجعة وتصدر شهادات PDF مع صفحة تحقق عامة عبر رمز QR.',
       'نظام حضور لـ JNE يعتمد على التعرّف على الوجه وتحديد الموقع، أنجزناه بفريق من ثلاثة. يسجّل الموظفون حضورهم من تطبيق أندرويد بـ Flutter يتحقّق من وجوههم وموقعهم، بينما تتابع الموارد البشرية اليوم لحظيًا عبر لوحة تحكم بـ Next.js — كل ذلك على خلفية Firebase Firestore وCloud Functions.',
