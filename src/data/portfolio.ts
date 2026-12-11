@@ -310,16 +310,19 @@ export const featuredProjects: readonly FeaturedProject[] = [
     image: "/covers/elibro.webp",
   },
   {
-    name: "News App",
-    year: "2025",
-    category: "Mobile App",
+    name: "ZerNews",
+    year: "2026",
+    category: "Full-stack · Flutter + Laravel API",
     summary:
-      "A Flutter news reader pulling live headlines from selected countries — trending and latest feeds, search, saved favourites, and the full article one tap away.",
+      "ZerNews, a news reader for Indonesian and world news. A Flutter app for web and Android reads from its own Laravel API, which gathers official ANTARA News feeds: top story, latest headlines, search with filters, regional sections and saved stories. Every story shows its publisher and time and opens the original article. iPhone-style interface with dark mode.",
     impact:
-      "Delivered fresh, country-filtered headlines with a smooth, readable flow — and a place to keep the ones worth coming back to.",
-    stack: ["Flutter", "Dart", "REST API"],
+      "Moved the news provider key off the phone into a Laravel backend with caching, rate limits and an RSS fallback, so the app keeps working when a provider fails, and 71 app tests plus 20 API tests run on every push.",
+    // Rebuilt Dec 2026: the app no longer calls NewsAPI directly; it uses the
+    // `zernews-api` backend (private repo) on Render. Web on GitHub Pages.
+    stack: ["Flutter", "Laravel", "GetX", "RSS"],
     accent: "from-emerald-400 to-cyan-400",
     github: `${GH}/NEWS_APP_2025`,
+    demo: "https://zainularkaanalinsi.github.io/NEWS_APP_2025/",
     image: "/covers/news.webp",
   },
   {
