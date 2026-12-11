@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/site";
 import { Space_Grotesk, Sora, DM_Sans, Lora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { AppProviders } from "@/i18n/provider";
+import { WakeDemoApi } from "@/components/WakeDemoApi";
 import "./globals.css";
 
 // Runs before paint to apply saved theme + language → avoids a flash.
@@ -77,6 +78,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <AppProviders>{children}</AppProviders>
         <Analytics />
+        <WakeDemoApi />
       </body>
     </html>
   );
